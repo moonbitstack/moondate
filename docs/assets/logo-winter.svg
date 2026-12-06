@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <title>moondate (winter)</title>
+  <rect x="8" y="12" width="48" height="44" rx="10" fill="#f8fafc" stroke="#334155" stroke-width="3"/>
+  <path d="M8 22a10 10 0 0 1 10-10h28a10 10 0 0 1 10 10v4H8z" fill="#64748b"/>
+  <path d="M21 8v8M43 8v8" stroke="#334155" stroke-width="3.6" stroke-linecap="round"/>
+  <text x="32" y="45" text-anchor="middle" font-family="ui-sans-serif,system-ui,sans-serif" font-weight="800" font-size="20" fill="#1e293b">10</text>
+  <circle cx="48" cy="48" r="4.5" fill="#93c5fd"/>
+</svg>

@@ -609,6 +609,7 @@ def render(packages: list[tuple[str, dict]], docs: dict, params: dict) -> str:
 <link rel="stylesheet" href="assets/site.css">
 
 <script type="module" src="assets/scrollbar.js"></script><script src="assets/site.js" defer></script>
+<link rel="icon" href="assets/logo-autumn.svg" type="image/svg+xml">
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
