@@ -116,17 +116,17 @@ pub fn Date::diff(Self, Self) -> Span
 pub fn Date::equal(Self, Self) -> Bool
 pub fn Date::era(Self) -> String?
 pub fn Date::era_year(Self) -> Int32?
+pub fn Date::ge(Self, Self) -> Bool
+pub fn Date::gt(Self, Self) -> Bool
 pub fn Date::isocalendar(Self) -> (Int32, Int32, Int32)
 pub fn Date::isoweekday(Self) -> Int32
+pub fn Date::le(Self, Self) -> Bool
+pub fn Date::lt(Self, Self) -> Bool
 pub fn Date::new(Int32, Int32, Int32) -> Self raise Refused
 pub fn Date::not_equal(Self, Self) -> Bool
 pub fn Date::of_days(Int32) -> Self
 pub fn Date::of_isocalendar(Int32, Int32, Int32) -> Self raise Refused
 pub fn Date::of_ordinal(Int32) -> Self
-pub fn Date::op_ge(Self, Self) -> Bool
-pub fn Date::op_gt(Self, Self) -> Bool
-pub fn Date::op_le(Self, Self) -> Bool
-pub fn Date::op_lt(Self, Self) -> Bool
 pub fn Date::ordinal(Self) -> Int32
 pub fn Date::output(Self, &Logger) -> Unit
 pub fn Date::plus_days(Self, Int32) -> Self
@@ -235,14 +235,14 @@ pub fn Span::abs(Self) -> Self
 pub fn Span::add(Self, Self) -> Self
 pub fn Span::compare(Self, Self) -> Int32
 pub fn Span::equal(Self, Self) -> Bool
+pub fn Span::ge(Self, Self) -> Bool
+pub fn Span::gt(Self, Self) -> Bool
+pub fn Span::le(Self, Self) -> Bool
+pub fn Span::lt(Self, Self) -> Bool
 pub fn Span::neg(Self) -> Self
 pub fn Span::new(days? : Int64, hours? : Int64, minutes? : Int64, seconds? : Int64, millis? : Int64, micros? : Int64, nanos? : Int64) -> Self
 pub fn Span::not_equal(Self, Self) -> Bool
 pub fn Span::of(Self, Int64) -> Self
-pub fn Span::op_ge(Self, Self) -> Bool
-pub fn Span::op_gt(Self, Self) -> Bool
-pub fn Span::op_le(Self, Self) -> Bool
-pub fn Span::op_lt(Self, Self) -> Bool
 pub fn Span::parts(Self) -> (Int32, Int32, Int32)
 pub fn Span::seconds(Self) -> Int64
 pub fn Span::sub(Self, Self) -> Self
@@ -258,13 +258,13 @@ pub(all) struct Time {
 }
 pub fn Time::compare(Self, Self) -> Int32
 pub fn Time::equal(Self, Self) -> Bool
+pub fn Time::ge(Self, Self) -> Bool
+pub fn Time::gt(Self, Self) -> Bool
+pub fn Time::le(Self, Self) -> Bool
+pub fn Time::lt(Self, Self) -> Bool
 pub fn Time::nanos(Self) -> Int64
 pub fn Time::new(Int32, Int32, second? : Int32, nano? : Int32) -> Self raise Refused
 pub fn Time::not_equal(Self, Self) -> Bool
-pub fn Time::op_ge(Self, Self) -> Bool
-pub fn Time::op_gt(Self, Self) -> Bool
-pub fn Time::op_le(Self, Self) -> Bool
-pub fn Time::op_lt(Self, Self) -> Bool
 pub fn Time::output(Self, &Logger) -> Unit
 pub fn Time::replace(Self, hour? : Int32, minute? : Int32, second? : Int32, nano? : Int32) -> Self raise Refused
 pub fn Time::to_repr(Self) -> @debug.Repr

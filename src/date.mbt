@@ -52,7 +52,7 @@ pub extend Date with Debug::{to_repr}
 pub extend Date with Eq::{not_equal, equal}
 
 ///|
-pub extend Date with Compare::{compare, op_lt, op_le, op_ge, op_gt}
+pub extend Date with Compare::{compare, lt, le, ge, gt}
 
 ///|
 /// A time on a twenty-four hour clock, to the nanosecond.
@@ -75,7 +75,7 @@ pub extend Time with Debug::{to_repr}
 pub extend Time with Eq::{not_equal, equal}
 
 ///|
-pub extend Time with Compare::{compare, op_lt, op_le, op_ge, op_gt}
+pub extend Time with Compare::{compare, lt, le, ge, gt}
 
 ///|
 /// A zone named by a database, read at one instant.
@@ -296,7 +296,7 @@ pub extend Span with Debug::{to_repr}
 pub extend Span with Eq::{not_equal, equal}
 
 ///|
-pub extend Span with Compare::{compare, op_lt, op_le, op_ge, op_gt}
+pub extend Span with Compare::{compare, lt, le, ge, gt}
 
 ///|
 /// Nanoseconds in a second, a minute, an hour and a day.
