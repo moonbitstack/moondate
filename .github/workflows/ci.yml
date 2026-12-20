@@ -87,3 +87,32 @@ jobs:
             [ -f "$dir/SKILL.md" ] || continue
             pipx run --spec skills-ref agentskills validate "$dir"
           done
+
+  conformance:
+    permissions:
+      contents: read
+    runs-on: ubuntu-26.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: install moonbit
+        run: |
+          curl -fsSL https://cli.moonbitlang.com/install/unix.sh | bash
+          echo "$HOME/.moon/bin" >> $GITHUB_PATH
+
+      - name: post install
+        run: |
+          moon version --all
+          moon update
+
+      - name: ECMA, layout, pattern, and tzif conformance
+        run: |
+          moon test --target all -f ecma_vectors_test.mbt
+          moon test --target all -f layout_vectors_test.mbt
+          moon test --target all -f pattern_vectors_test.mbt
+          python3 scripts/temporal_vectors/run_zoned.py --check
+          python3 scripts/temporal_vectors/run_duration.py --check
+          moon test integration/tzif_diff --target native
