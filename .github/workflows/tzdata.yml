@@ -9,7 +9,7 @@ name: Tzdata
 on:
   schedule:
     # The first and the fifteenth, a little after the releases usually land.
-    - cron: "17 4 1,15 * *"
+    - cron: "39 23 1,16 * *"
   workflow_dispatch:
 
 permissions:
