@@ -671,9 +671,9 @@ def main() -> None:
         SRC / "zone" / "zone.mbt",
         SRC / "zone" / "rule.mbt",
         SRC / "zone" / "tzif.mbt",
-        SRC / "zone" / "zoned_date_time.mbt",
-        SRC / "zone" / "zoned_edit.mbt",
-        SRC / "zone" / "zoned_arithmetic.mbt",
+        SRC / "zone" / "zdt.mbt",
+        SRC / "zone" / "edit.mbt",
+        SRC / "zone" / "arith.mbt",
         SRC / "zone" / "transition.mbt",
     ]
     zone_mbti = SRC / "zone" / "pkg.generated.mbti"

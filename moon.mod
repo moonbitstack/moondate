@@ -1,6 +1,6 @@
 name = "moonbitstack/moondate"
 
-version = "0.2.3"
+version = "0.3.0"
 
 readme = "README.md"
 
@@ -43,7 +43,9 @@ keywords = [
   "ldml",
   "parsing",
   "formatting",
-  "moonbit",
+  "chrono",
+  "jiff",
+  "luxon",
 ]
 
 description = "Dates, times, durations and cron expressions for MoonBit."

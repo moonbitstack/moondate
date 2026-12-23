@@ -116,3 +116,9 @@ jobs:
           python3 scripts/temporal_vectors/run_zoned.py --check
           python3 scripts/temporal_vectors/run_duration.py --check
           moon test integration/tzif_diff --target native
+
+      - name: install system deps (z3)
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends z3
+
+      - name: formal proof (moon prove)
+        run: moon prove src/laws
