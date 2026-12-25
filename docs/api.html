@@ -80,6 +80,12 @@
 <a href="#const-moondate">Constants</a>
 </div>
 <div class="group">
+<div class="pkg">@cal</div>
+<a href="#type-cal-CalDate">CalDate</a>
+<a href="#type-cal-Calendar">Calendar</a>
+<a href="#fn-cal">Functions</a>
+</div>
+<div class="group">
 <div class="pkg">@cron</div>
 <a href="#type-cron-Cron">Cron</a>
 <a href="#err-cron-Refused">Refused</a>
@@ -1136,6 +1142,124 @@
 <div class="sig"><span class="kw">pub</span> <span class="kw">let</span> <span class="name">zero</span> : Period</div>
 <div class="doc"><p>The period of no length at all.</p></div>
 
+</article>
+</section>
+<section class="api-pkg" id="pkg-cal">
+<header>
+<h2><span class="mono">@cal</span></h2>
+<div class="imp">import { "moonbitstack/moondate/cal" }</div>
+</header>
+<div class="api-cat"><h3>Types</h3></div>
+<section class="api-type" id="type-cal-CalDate">
+<div class="type-head"><h3>CalDate</h3><span class="kind">struct</span></div>
+<div class="sig"><span class="kw">pub</span>(all) <span class="kw">struct</span> <span class="name">CalDate</span></div>
+<div class="doc"><p>A date represented inside a specific <code>Calendar</code> with its era identifier and era-local year.</p></div>
+<ul class="members"><li><b>calendar</b> : <span class="pt">Calendar</span></li><li><b>era</b> : <span class="pt">String</span></li><li><b>era_year</b> : <span class="pt">Int32</span></li><li><b>month</b> : <span class="pt">Int32</span></li><li><b>day</b> : <span class="pt">Int32</span></li></ul>
+<div class="method-list"><div class="mlabel">Methods</div>
+<article class="api-item" id="m-cal-CalDate-format">
+<div class="sig"><span class="kw">pub</span> <span class="kw">fn</span> <span class="name">CalDate::format</span>(Self) -&gt; String</div>
+<div class="doc"><p>Format <code>self</code> in RFC 9557 / Temporal calendar annotation form (<code>&lt;era&gt;-&lt;era_year&gt;-&lt;MM&gt;-&lt;DD&gt;[u-ca=&lt;id&gt;]</code>).</p></div>
+
+</article>
+<article class="api-item" id="m-cal-CalDate-to_iso">
+<div class="sig"><span class="kw">pub</span> <span class="kw">fn</span> <span class="name">CalDate::to_iso</span>(Self) -&gt; @moondate.Date <span class="kw">raise</span> @moondate.Refused</div>
+<div class="doc"><p>Convert a <code>CalDate</code> back to its ISO 8601 proleptic Gregorian <code>@moondate.Date</code>, rejecting unknown eras, non-positive era years, or dates outside the named Japanese regnal era boundary.</p></div>
+
+</article>
+</div>
+<div class="method-list"><div class="mlabel">Trait methods</div>
+<article class="api-item" id="m-cal-CalDate-equal">
+<div class="sig"><span class="kw">pub</span> <span class="kw">fn</span> <span class="name">CalDate::equal</span>(Self, Self) -&gt; Bool</div>
+<div class="doc"><p>Structural equality from <code>Eq</code>.</p></div>
+
+</article>
+<article class="api-item" id="m-cal-CalDate-not_equal">
+<div class="sig"><span class="kw">pub</span> <span class="kw">fn</span> <span class="name">CalDate::not_equal</span>(Self, Self) -&gt; Bool</div>
+<div class="doc"><p>The negation of <code>equal</code>, from <code>Eq</code>.</p></div>
+
+</article>
+<article class="api-item" id="m-cal-CalDate-output">
+<div class="sig"><span class="kw">pub</span> <span class="kw">fn</span> <span class="name">CalDate::output</span>(Self, &amp;Logger) -&gt; Unit</div>
+<div class="doc"><p>Writes the text form to a logger, from <code>Show</code>.</p></div>
+
+</article>
+<article class="api-item" id="m-cal-CalDate-to_repr">
+<div class="sig"><span class="kw">pub</span> <span class="kw">fn</span> <span class="name">CalDate::to_repr</span>(Self) -&gt; @debug.Repr</div>
+<div class="doc"><p>The debug representation, from <code>Debug</code>.</p></div>
+
+</article>
+<article class="api-item" id="m-cal-CalDate-to_string">
+<div class="sig"><span class="kw">pub</span> <span class="kw">fn</span> <span class="name">CalDate::to_string</span>(Self) -&gt; String</div>
+<div class="doc"><p>The text form, as a <code>String</code>, from <code>Show</code>.</p></div>
+
+</article>
+</div>
+</section>
+<section class="api-type" id="type-cal-Calendar">
+<div class="type-head"><h3>Calendar</h3><span class="kind">enum</span></div>
+<div class="sig"><span class="kw">pub</span>(all) <span class="kw">enum</span> <span class="name">Calendar</span></div>
+<div class="doc"><p>Non-ISO calendar systems with deterministic era conversion against ISO 8601 proleptic Gregorian dates.</p></div>
+<ul class="members"><li>Iso8601</li><li>Gregory</li><li>Japanese</li><li>Buddhist</li><li>Roc</li></ul>
+<div class="method-list"><div class="mlabel">Methods</div>
+<article class="api-item" id="m-cal-Calendar-id">
+<div class="sig"><span class="kw">pub</span> <span class="kw">fn</span> <span class="name">Calendar::id</span>(Self) -&gt; String</div>
+<div class="doc"><p>Canonical BCP 47 / Unicode CLDR calendar identifier.</p></div>
+
+</article>
+<article class="api-item" id="m-cal-Calendar-parse">
+<div class="sig"><span class="kw">pub</span> <span class="kw">fn</span> <span class="name">Calendar::parse</span>(StringView) -&gt; Self <span class="kw">raise</span> @moondate.Refused</div>
+<div class="doc"><p>Parse a CLDR/Temporal calendar identifier (case-insensitive).</p></div>
+<div class="params"><span class="p"><b>name</b> <span class="pt">StringView</span></span></div>
+</article>
+</div>
+<div class="method-list"><div class="mlabel">Trait methods</div>
+<article class="api-item" id="m-cal-Calendar-equal">
+<div class="sig"><span class="kw">pub</span> <span class="kw">fn</span> <span class="name">Calendar::equal</span>(Self, Self) -&gt; Bool</div>
+<div class="doc"><p>Structural equality from <code>Eq</code>.</p></div>
+
+</article>
+<article class="api-item" id="m-cal-Calendar-not_equal">
+<div class="sig"><span class="kw">pub</span> <span class="kw">fn</span> <span class="name">Calendar::not_equal</span>(Self, Self) -&gt; Bool</div>
+<div class="doc"><p>The negation of <code>equal</code>, from <code>Eq</code>.</p></div>
+
+</article>
+<article class="api-item" id="m-cal-Calendar-output">
+<div class="sig"><span class="kw">pub</span> <span class="kw">fn</span> <span class="name">Calendar::output</span>(Self, &amp;Logger) -&gt; Unit</div>
+<div class="doc"><p>Writes the text form to a logger, from <code>Show</code>.</p></div>
+
+</article>
+<article class="api-item" id="m-cal-Calendar-to_repr">
+<div class="sig"><span class="kw">pub</span> <span class="kw">fn</span> <span class="name">Calendar::to_repr</span>(Self) -&gt; @debug.Repr</div>
+<div class="doc"><p>The debug representation, from <code>Debug</code>.</p></div>
+
+</article>
+<article class="api-item" id="m-cal-Calendar-to_string">
+<div class="sig"><span class="kw">pub</span> <span class="kw">fn</span> <span class="name">Calendar::to_string</span>(Self) -&gt; String</div>
+<div class="doc"><p>The text form, as a <code>String</code>, from <code>Show</code>.</p></div>
+
+</article>
+</div>
+</section>
+<div class="api-cat" id="fn-cal"><h3>Functions</h3></div>
+<article class="api-item" id="fn-cal-convert">
+<div class="sig"><span class="kw">pub</span> <span class="kw">fn</span> <span class="name">convert</span>(@moondate.Date, Calendar) -&gt; CalDate</div>
+<div class="doc"><p>Alias for <code>from_iso</code> for pipeline clarity.</p></div>
+<div class="params"><span class="p"><b>date</b> <span class="pt">@moondate.Date</span></span><span class="p"><b>calendar</b> <span class="pt">Calendar</span></span></div>
+</article>
+<article class="api-item" id="fn-cal-from_iso">
+<div class="sig"><span class="kw">pub</span> <span class="kw">fn</span> <span class="name">from_iso</span>(@moondate.Date, Calendar) -&gt; CalDate</div>
+<div class="doc"><p>Convert an ISO 8601 proleptic Gregorian <code>date</code> into <code>calendar</code>.</p></div>
+<div class="params"><span class="p"><b>date</b> <span class="pt">@moondate.Date</span></span><span class="p"><b>calendar</b> <span class="pt">Calendar</span></span></div>
+</article>
+<article class="api-item" id="fn-cal-japanese_era">
+<div class="sig"><span class="kw">pub</span> <span class="kw">fn</span> <span class="name">japanese_era</span>(@moondate.Date) -&gt; (String, Int32)</div>
+<div class="doc"><p>Japanese regnal era and era-year for <code>date</code> using official transition days: Meiji (1868-10-23), Taisho (1912-07-30), Showa (1926-12-25), Heisei (1989-01-08), Reiwa (2019-05-01), and <code>ce</code>/<code>bce</code> prior to Meiji.</p></div>
+<div class="params"><span class="p"><b>date</b> <span class="pt">@moondate.Date</span></span></div>
+</article>
+<article class="api-item" id="fn-cal-to_iso">
+<div class="sig"><span class="kw">pub</span> <span class="kw">fn</span> <span class="name">to_iso</span>(CalDate) -&gt; @moondate.Date <span class="kw">raise</span> @moondate.Refused</div>
+<div class="doc"><p>Convert a <code>CalDate</code> back to its ISO 8601 date.</p></div>
+<div class="params"><span class="p"><b>cal_date</b> <span class="pt">CalDate</span></span></div>
 </article>
 </section>
 <section class="api-pkg" id="pkg-cron">

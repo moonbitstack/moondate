@@ -1,0 +1,57 @@
+// Generated file, DON'T EDIT IT
+package "moonbitstack/moondate/cal"
+
+import {
+  "moonbitlang/core/debug",
+  "moonbitstack/moondate",
+}
+
+// Values
+pub fn convert(@moondate.Date, Calendar) -> CalDate
+
+pub fn from_iso(@moondate.Date, Calendar) -> CalDate
+
+pub fn japanese_era(@moondate.Date) -> (String, Int32)
+
+pub fn to_iso(CalDate) -> @moondate.Date raise @moondate.Refused
+
+// Errors
+
+// Types and methods
+#derive(Eq, @debug.Debug)
+pub(all) struct CalDate {
+  calendar : Calendar
+  era : String
+  era_year : Int32
+  month : Int32
+  day : Int32
+}
+pub fn CalDate::equal(Self, Self) -> Bool
+pub fn CalDate::format(Self) -> String
+pub fn CalDate::not_equal(Self, Self) -> Bool
+pub fn CalDate::output(Self, &Logger) -> Unit
+pub fn CalDate::to_iso(Self) -> @moondate.Date raise @moondate.Refused
+pub fn CalDate::to_repr(Self) -> @debug.Repr
+pub fn CalDate::to_string(Self) -> String
+pub impl Show for CalDate
+
+#derive(Eq, @debug.Debug)
+pub(all) enum Calendar {
+  Iso8601
+  Gregory
+  Japanese
+  Buddhist
+  Roc
+}
+pub fn Calendar::equal(Self, Self) -> Bool
+pub fn Calendar::id(Self) -> String
+pub fn Calendar::not_equal(Self, Self) -> Bool
+pub fn Calendar::output(Self, &Logger) -> Unit
+pub fn Calendar::parse(StringView) -> Self raise @moondate.Refused
+pub fn Calendar::to_repr(Self) -> @debug.Repr
+pub fn Calendar::to_string(Self) -> String
+pub impl Show for Calendar
+
+// Type aliases
+
+// Traits

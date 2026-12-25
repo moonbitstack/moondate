@@ -681,15 +681,19 @@ def main() -> None:
     tzdata_mbti = SRC / "tzdata" / "pkg.generated.mbti"
     zoneinfo_sources = [SRC / "zoneinfo" / "zoneinfo.mbt"]
     zoneinfo_mbti = SRC / "zoneinfo" / "pkg.generated.mbti"
+    cal_sources = [SRC / "cal" / "cal.mbt"]
+    cal_mbti = SRC / "cal" / "pkg.generated.mbti"
 
     root_model = build_package(root_mbti, root_sources, docs, params)
     cron_model = build_package(cron_mbti, cron_sources, docs, params)
     zone_model = build_package(zone_mbti, zone_sources, docs, params)
     tzdata_model = build_package(tzdata_mbti, tzdata_sources, docs, params)
     zoneinfo_model = build_package(zoneinfo_mbti, zoneinfo_sources, docs, params)
+    cal_model = build_package(cal_mbti, cal_sources, docs, params)
 
     packages = [
         ("moondate", root_model),
+        ("cal", cal_model),
         ("cron", cron_model),
         ("zone", zone_model),
         ("tzdata", tzdata_model),
