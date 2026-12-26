@@ -577,6 +577,46 @@ and the database is `tzdata/`.
 Each public item has a doc comment saying what it does and, where there is a rule
 behind it, which specification the rule comes from.
 
+## Extended packages and open seams
+
+Twelve library packages keep each concern isolated so lightweight consumers only
+link what they need:
+
+| Package | Role |
+|:--|:--|
+| `moonbitstack/moondate` | Core value types (`Date`, `Time`, `Instant`, `Span`, `Period`, `Moment`, `Zone`, `DateConfig`) and formatting entry points |
+| `moonbitstack/moondate/period` | Calendar `Period` arithmetic with `Overflow` (`Constrain` / `Reject`), anchor measurement, rounding, and ISO 8601 duration text |
+| `moonbitstack/moondate/fmt` | RFC 9557 IXDTF calendar dispatch (`[u-ca=...]`, critical `[!...]`), locale-aware `strftime`/`strptime`, precompiled `CompiledLayout`/`CompiledPattern`, HTTP, ASN.1 |
+| `moonbitstack/moondate/cal` | Fifteen calendar systems (`iso8601`, `gregory`, `japanese`, `buddhist`, `roc`, `chinese`, `dangi`, `islamic-civil`, `islamic-umalqura`, `hebrew`, `persian`, `indian`, `coptic`, `ethiopic`, `ethioaa`) and open `CalendarSystem` |
+| `moonbitstack/moondate/scale` | Injectable IERS `LeapTable`, lossless `Instant` / `TaiInstant` / `GpsTime` / `TerrestrialTime` conversions, and two-part `JulianDate` / `ModifiedJulianDate` |
+| `moonbitstack/moondate/zone` | RFC 9636 TZif reader, POSIX `TZ` rules, `ZonedDateTime`, open `TzSource`, and `MemoryTzSource` |
+| `moonbitstack/moondate/tzdata` | Embedded zero-I/O IANA database implementing `@zone.TzSource` |
+| `moonbitstack/moondate/zoneinfo` | Dependency-injected `Loader` implementing `@zone.TzSource` and isolated host OS zoneinfo adapter |
+| `moonbitstack/moondate/cron` | 5/6-field Vixie & Quartz cron (`@daily`, `L`, `W`, `#`), `next`/`prev`, and DST-aware lazy `iter_from` |
+| `moonbitstack/moondate/rrule` | RFC 5545 & RFC 7529 `RRule` / `RRuleSet` (`BY*`, `BYSETPOS`, `WKST`, `RSCALE` + `SKIP`, `RDATE`/`EXDATE`, step-budget guard) |
+| `moonbitstack/moondate/interval` | Allen's 13 interval relations, canonical disjoint `IntervalSet`, open `HolidayCalendar`, and `BusinessCalendar` (`add_business_days`, `networkdays`) |
+| `moonbitstack/moondate/laws` | Z3-proved formal specifications for weekday arithmetic, Hinnant's bijection, DST trichotomy, rounding, TAI monotonicity, and Allen converse involution |
+
+```moonbit
+let inst = @moondate.Instant::from_unix(1483228800L)
+let tai = @scale.TaiInstant::from_instant(inst)
+assert_eq(tai.seconds - inst.epoch(), 37L)
+let jd = @scale.JulianDate::from_instant(@moondate.Instant::from_unix(946728000L))
+assert_eq(jd.day, 2451545L)
+
+let ixdtf = @fmt.parse_ixdtf("2025-07-25T08:00:00+08:00[Asia/Shanghai][!u-ca=chinese]")
+assert_eq(ixdtf.cal_date.unwrap().month_code(), "M06L")
+
+let rule = @rrule.RRule::parse("FREQ=YEARLY;BYMONTH=11;BYDAY=TU;BYMONTHDAY=2,3,4,5,6,7,8;COUNT=2")
+let utc = @zone.Tz::of(name="UTC", readings=[{ epoch: 0L, offset: 0, is_dst: false, abbrev: "UTC" }])
+let start = @zone.ZonedDateTime::from_unix(1704067200L, zone=utc)
+assert_eq(rule.all(start).map(z => z.date().to_string()), ["2024-11-05", "2025-11-04"])
+
+let a = @interval.Interval::half_open(@moondate.Instant::from_unix(0L), @moondate.Instant::from_unix(10L))
+let b = @interval.Interval::half_open(@moondate.Instant::from_unix(10L), @moondate.Instant::from_unix(20L))
+assert_eq(a.allen(b), @interval.Meets)
+```
+
 There is no `now()`. Reading the clock is I/O, this package has none, so a caller
 passes what its own clock said to `Moment::of_epoch`.
 

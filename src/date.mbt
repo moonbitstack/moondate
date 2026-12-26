@@ -38,7 +38,7 @@ pub extend Refused with Eq::{not_equal, equal}
 /// Proleptic means the Gregorian rules are applied before 1582 as well, which is
 /// what every interchange format in reach assumes and what makes arithmetic over
 /// the whole range uniform.
-#derive(Eq, Compare, Debug)
+#derive(Eq, Compare, Hash, Debug, ToJson, FromJson)
 pub(all) struct Date {
   year : Int32
   month : Int32
@@ -55,290 +55,41 @@ pub extend Date with Eq::{not_equal, equal}
 pub extend Date with Compare::{compare, lt, le, ge, gt}
 
 ///|
-/// A time on a twenty-four hour clock, to the nanosecond.
+pub extend Date with Hash::{hash, hash_combine}
+
+///|
+pub extend Date with ToJson::{to_json}
+
+///|
+pub extend Date with FromJson::{from_json}
+
+///|
+pub impl Show for Date with fn output(self, logger) {
+  logger.write_string(text_of(self))
+}
+
+///|
+pub extend Date with Show::{to_string, output}
+
+///|
+/// The earliest and latest dates this calendar writes with a four-digit year.
 ///
-/// A second of 60 is allowed: RFC 3339 §5.6 permits it for a leap second, and a
-/// timestamp that records one is a real timestamp that a reader should not throw
-/// away.
-#derive(Eq, Compare, Debug)
-pub(all) struct Time {
-  hour : Int32
-  minute : Int32
-  second : Int32
-  nano : Int32
-}
+/// They are 1-01-01 and 9999-12-31, which is as far as a four-digit year writes;
+/// the arithmetic here works outside that range, so these are a convention for
+/// writing rather than a limit on computing.
+pub let min_date : Date = { year: 1, month: 1, day: 1, }
 
 ///|
-pub extend Time with Debug::{to_repr}
+/// The latest date written with a four-digit year (`9999-12-31`).
+pub let max_date : Date = { year: 9999, month: 12, day: 31, }
 
 ///|
-pub extend Time with Eq::{not_equal, equal}
+/// The years this calendar spans.
+pub let min_year : Int32 = 1
 
 ///|
-pub extend Time with Compare::{compare, lt, le, ge, gt}
-
-///|
-/// A zone named by a database, read at one instant.
-///
-/// The offset and the abbreviation are the ones in force at the instant the moment
-/// carries, which is what makes a `Zoned` a value: it can be compared, written and
-/// moved to another zone with no database in reach. Crossing a transition is a
-/// question for the rules, so a moment that has to survive one goes back through
-/// [`@zone.Tz::moment`](moonbitstack/moondate/zone).
-///
-/// The offset is in seconds east of UTC, because a zone's local mean time before
-/// standard time was adopted is not a whole number of minutes: New York ran
-/// 4:56:02 behind Greenwich. Offsets in whole minutes are what [`Zone::Offset`]
-/// carries, and [`Zone::seconds`] puts both on the same footing.
-#derive(Eq, Debug)
-pub(all) struct ZoneName {
-  name : String
-  offset : Int32
-  abbrev : String
-}
-
-///|
-pub extend ZoneName with Debug::{to_repr}
-
-///|
-pub extend ZoneName with Eq::{not_equal, equal}
-
-///|
-/// How far the clock is from UTC.
-///
-/// `Utc` and `Offset(0)` are both midnight-at-Greenwich, but they are not the same
-/// thing to write down: RFC 3339 §4.3 gives `-00:00` to a timestamp whose offset is
-/// unknown, and `Z` to one that is genuinely UTC.
-///
-/// `Offset` counts minutes; `Named` counts seconds and carries the name the zone is
-/// filed under, so `VV` and a Go layout's `MST` have something to write.
-#derive(Eq, Debug)
-pub(all) enum Zone {
-  Utc
-  Offset(Int32)
-  Named(ZoneName)
-  /// A fixed offset that is not a whole second east of UTC, in nanoseconds.
-  ///
-  /// A text can write one — `+00:19:32.37`, and 1880s local mean time was not a
-  /// whole number of seconds — and `Offset` counts minutes, so this is the case
-  /// that keeps it rather than rounding it away.
-  Precise(Int64)
-}
-
-///|
-pub extend Zone with Debug::{to_repr}
-
-///|
-pub extend Zone with Eq::{not_equal, equal}
-
-///|
-/// How far east of UTC the zone is, in nanoseconds.
-///
-/// The finest of the three readers, and the one the others are built on: an
-/// instant is a count of nanoseconds, so this is what `epoch` subtracts.
-pub fn Zone::nanos(self : Zone) -> Int64 {
-  match self {
-    Utc => 0L
-    Offset(minutes) => minutes.to_int64() * 60_000_000_000L
-    Named(zone) => zone.offset.to_int64() * 1_000_000_000L
-    Precise(nanos) => nanos
-  }
-}
-
-///|
-/// How far east of UTC the zone is, in seconds, rounded towards zero.
-pub fn Zone::seconds(self : Zone) -> Int32 {
-  (self.nanos() / 1_000_000_000L).to_int()
-}
-
-///|
-/// How far east of UTC the zone is, in minutes, rounded towards zero.
-///
-/// A named zone whose local mean time is not a whole number of minutes loses the
-/// remainder here, which is what the `%z` forms write and what every other
-/// implementation writes for those years.
-pub fn Zone::minutes(self : Zone) -> Int32 {
-  self.seconds() / 60
-}
-
-///|
-/// The name the zone is filed under: `EST5EDT` for a POSIX rule, the path in the
-/// database for a named zone.
-///
-/// A fixed offset has no name of its own, so it is spelled the way a POSIX rule
-/// spells one — `UTC`, `UTC-05:00` — which is what `VV` writes for it.
-pub fn Zone::name(self : Zone) -> String {
-  match self {
-    Utc => "Etc/UTC"
-    Offset(minutes) => where_text(minutes * 60, true)
-    Named(zone) =>
-      if zone.name == "" {
-        where_text(zone.offset, true)
-      } else {
-        zone.name
-      }
-    Precise(_) => where_nanos_text(self.nanos(), true)
-  }
-}
-
-///|
-/// The abbreviation written for the zone: `EST`, `GMT`, `+0530`.
-///
-/// A named zone read from text that carried no abbreviation falls back to the
-/// numeric spelling, which is what a fixed offset writes anyway.
-pub fn Zone::abbrev(self : Zone) -> String {
-  match self {
-    Utc => "UTC"
-    Offset(minutes) => where_text(minutes * 60, true)
-    Named(zone) =>
-      if zone.abbrev == "" {
-        where_text(zone.offset, true)
-      } else {
-        zone.abbrev
-      }
-    Precise(_) => where_nanos_text(self.nanos(), true)
-  }
-}
-
-///|
-/// A fixed offset in nanoseconds as `UTC+00:19:32.37`.
-///
-/// The fraction is written only when it is there, and without trailing zeros, so a
-/// whole number of seconds reads the way it always did.
-fn where_nanos_text(nanos : Int64, named : Bool) -> String {
-  let sign = if nanos < 0 { "-" } else { "+" }
-  let a = if nanos < 0 { -nanos } else { nanos }
-  let hours = (a / 3_600_000_000_000L).to_int()
-  let minutes = (a % 3_600_000_000_000L / 60_000_000_000L).to_int()
-  let seconds = (a % 60_000_000_000L / 1_000_000_000L).to_int()
-  let rest = a % 1_000_000_000L
-  let head = if named { "UTC" } else { "" }
-  if a == 0L {
-    return "UTC"
-  }
-  let body = head +
-    sign +
-    pad(hours, 2) +
-    ":" +
-    pad(minutes, 2) +
-    ":" +
-    pad(seconds, 2)
-  if rest == 0L {
-    body
-  } else {
-    let mut digits = pad(rest.to_int(), 9)
-    while digits.length() > 0 &&
-          digits[digits.length() - 1].unsafe_to_char() == '0' {
-      digits = digits[:digits.length() - 1].to_owned()
-    }
-    body + "." + digits
-  }
-}
-
-///|
-/// A fixed offset as `UTC`, `UTC±HH:MM`, or the bare `±HHMM` a zone abbreviation
-/// takes.
-fn where_text(seconds : Int32, named : Bool) -> String {
-  let sign = if seconds < 0 { "-" } else { "+" }
-  let a = if seconds < 0 { -seconds } else { seconds }
-  let hh = a / 3600
-  let mm = a % 3600 / 60
-  if named {
-    if a == 0 {
-      "UTC"
-    } else {
-      "UTC" + sign + pad(hh, 2) + ":" + pad(mm, 2)
-    }
-  } else if a == 0 {
-    "UTC"
-  } else if mm == 0 {
-    sign + pad(hh, 2)
-  } else {
-    sign + pad(hh, 2) + pad(mm, 2)
-  }
-}
-
-///|
-/// A point in time, in one of the four shapes a format names.
-///
-/// TOML 1.0.0 has exactly these four and gives them these meanings; RFC 3339
-/// defines only `Zoned`. The distinction is not decoration: `Plain` is a wall
-/// clock, which is what an alarm or an opening time is, and turning it into an
-/// instant needs a zone nobody has supplied.
-#derive(Eq, Debug)
-pub(all) enum Moment {
-  Zoned(date~ : Date, time~ : Time, zone~ : Zone)
-  Plain(date~ : Date, time~ : Time)
-  Day(date~ : Date)
-  Clock(time~ : Time)
-}
-
-///|
-pub extend Moment with Debug::{to_repr}
-
-///|
-pub extend Moment with Eq::{not_equal, equal}
-
-///|
-/// A length of time, to the nanosecond, with no calendar attached.
-///
-/// A span is not a number of months: a month is not a fixed length, so adding one
-/// is a calendar operation (`Date::plus_months`) rather than arithmetic.
-#derive(Eq, Compare, Debug)
-pub(all) struct Span {
-  nanos : Int64
-}
-
-///|
-pub extend Span with Debug::{to_repr}
-
-///|
-pub extend Span with Eq::{not_equal, equal}
-
-///|
-pub extend Span with Compare::{compare, lt, le, ge, gt}
-
-///|
-/// Nanoseconds in a second, a minute, an hour and a day.
-pub let nanosecond : Span = { nanos: 1L, }
-
-///|
-pub let second : Span = { nanos: 1_000_000_000L, }
-
-///|
-pub let minute : Span = { nanos: 60L * 1_000_000_000L, }
-
-///|
-pub let hour : Span = { nanos: 3600L * 1_000_000_000L, }
-
-///|
-pub let day : Span = { nanos: 86400L * 1_000_000_000L, }
-
-///|
-/// A span of `n` of these.
-pub fn Span::of(unit : Span, n : Int64) -> Span {
-  { nanos: unit.nanos * n, }
-}
-
-///|
-/// Two spans added.
-pub fn Span::add(self : Span, other : Span) -> Span {
-  { nanos: self.nanos + other.nanos, }
-}
-
-///|
-/// One span less another.
-pub fn Span::sub(self : Span, other : Span) -> Span {
-  { nanos: self.nanos - other.nanos, }
-}
-
-///|
-/// The span as whole seconds, rounded towards zero.
-pub fn Span::seconds(self : Span) -> Int64 {
-  self.nanos / 1_000_000_000L
-}
-
-// -- the calendar -------------------------------------------------------------
+/// The latest four-digit year (`9999`).
+pub let max_year : Int32 = 9999
 
 ///|
 /// Whether `year` has a twenty-ninth of February.
@@ -421,9 +172,73 @@ pub fn Date::weekday(self : Date) -> Int32 {
 }
 
 ///|
+/// The day of the week with Monday as 1 and Sunday as 7.
+///
+/// [`Date::weekday`] counts from Sunday as 0, which is what cron and C's `tm_wday`
+/// use; ISO counts from Monday as 1. Both are here because both are asked for, and
+/// picking one silently is how an off-by-one gets into a schedule.
+pub fn Date::isoweekday(self : Date) -> Int32 {
+  let d = self.weekday()
+  if d == 0 {
+    7
+  } else {
+    d
+  }
+}
+
+///|
 /// The day of the year, the first of January being 1.
 pub fn Date::yearday(self : Date) -> Int32 {
   self.days() - { year: self.year, month: 1, day: 1, }.days() + 1
+}
+
+///|
+/// Days since 0001-01-01, that day being 1.
+///
+/// The proleptic Gregorian ordinal, which is what makes two dates subtractable
+/// without going through an epoch.
+pub fn Date::ordinal(self : Date) -> Int32 {
+  self.days() + 719163
+}
+
+///|
+/// The date with that ordinal.
+pub fn Date::of_ordinal(n : Int32) -> Date {
+  Date::of_days(n - 719163)
+}
+
+///|
+/// The ISO 8601 week date: the year the week belongs to, the week number, and the
+/// day of the week with Monday as 1.
+///
+/// The year is not always the calendar year. A week belongs to the year that holds
+/// its Thursday, so the first of January can fall in the last week of the year
+/// before — which is exactly the case a hand-rolled week number gets wrong.
+pub fn Date::isocalendar(self : Date) -> (Int32, Int32, Int32) {
+  let weekday = self.isoweekday()
+  let thursday = self.plus_days(4 - weekday)
+  let year = thursday.year
+  let jan1 = { year, month: 1, day: 1, }
+  let week = (thursday.days() - jan1.days()) / 7 + 1
+  (year, week, weekday)
+}
+
+///|
+/// The date named by an ISO week date.
+pub fn Date::of_isocalendar(
+  year : Int32,
+  week : Int32,
+  weekday : Int32,
+) -> Date raise Refused {
+  if week < 1 || week > 53 {
+    raise Range(field="week", got=week, low=1, high=53)
+  }
+  if weekday < 1 || weekday > 7 {
+    raise Range(field="weekday", got=weekday, low=1, high=7)
+  }
+  let jan4 : Date = { year, month: 1, day: 4, }
+  let week1 = jan4.plus_days(1 - jan4.isoweekday())
+  week1.plus_days((week - 1) * 7 + weekday - 1)
 }
 
 ///|
@@ -446,133 +261,103 @@ pub fn Date::plus_months(self : Date, n : Int32) -> Date {
   { year, month, day: if self.day < last { self.day } else { last }, }
 }
 
-// -- the clock ----------------------------------------------------------------
-
 ///|
-/// A time, checked against the clock.
-pub fn Time::new(
-  hour : Int32,
-  minute : Int32,
-  second~ : Int32 = 0,
-  nano~ : Int32 = 0,
-) -> Time raise Refused {
-  if hour < 0 || hour > 23 {
-    raise Range(field="hour", got=hour, low=0, high=23)
-  }
-  if minute < 0 || minute > 59 {
-    raise Range(field="minute", got=minute, low=0, high=59)
-  }
-  // 60 is a leap second (RFC 3339 §5.6), which is a real reading of a real clock.
-  if second < 0 || second > 60 {
-    raise Range(field="second", got=second, low=0, high=60)
-  }
-  if nano < 0 || nano > 999_999_999 {
-    raise Range(field="nano", got=nano, low=0, high=999_999_999)
-  }
-  { hour, minute, second, nano, }
+/// The same date with some parts replaced.
+pub fn Date::replace(
+  self : Date,
+  year? : Int32,
+  month? : Int32,
+  day? : Int32,
+) -> Date raise Refused {
+  Date::new(
+    match year {
+      Some(v) => v
+      None => self.year
+    },
+    match month {
+      Some(v) => v
+      None => self.month
+    },
+    match day {
+      Some(v) => v
+      None => self.day
+    },
+  )
 }
 
 ///|
-/// Nanoseconds since midnight.
-pub fn Time::nanos(self : Time) -> Int64 {
-  (
-    (self.hour.to_int64() * 60L + self.minute.to_int64()) * 60L +
-    self.second.to_int64()
-  ) *
-  1_000_000_000L +
-  self.nano.to_int64()
+/// One date less another, as a span of whole days.
+pub fn Date::diff(self : Date, other : Date) -> Span {
+  Span::of(day, (self.days() - other.days()).to_int64())
 }
 
-// -- instants -----------------------------------------------------------------
-
 ///|
-/// Seconds since 1970-01-01T00:00:00Z, for a moment that names one.
+/// The era the calendar names this year in: `None`, because this calendar has
+/// none.
 ///
-/// `None` for the three shapes that do not: a wall clock, a bare date and a bare
-/// time are not instants until someone supplies the zone they are read in.
-pub fn Moment::epoch(self : Moment) -> Int64? {
-  match self.instant() {
-    Some((seconds, _)) => Some(seconds)
-    None => None
-  }
+/// The library reads one calendar — the proleptic Gregorian, in the ISO 8601
+/// reading every interchange format here uses — and that calendar counts years
+/// from 1 and writes the ones before it with a sign: year 0 is 1 BC, year -1 is
+/// 2 BC, and a second name for either would say nothing the year does not. A
+/// calendar whose years are named twice — the Gregorian era beside a Japanese
+/// one, a Buddhist year, a regnal year — is a table of eras with a start date
+/// each, which is a database and not a rule, and no such table is carried here.
+///
+///     assert_eq(@moondate.Date::new(2026, 9, 22).era(), None)
+pub fn Date::era(self : Date) -> String? {
+  let _ = self
+  None
 }
 
 ///|
-/// The instant, as whole seconds past 1970 and the nanoseconds after them.
+/// The year counted inside the era: `None`, for the reason [`Date::era`] gives.
 ///
-/// The two are apart because a count of nanoseconds runs out in 2262, and because
-/// a zone whose offset is not a whole second puts the nanoseconds of the instant at
-/// odds with the nanoseconds on the clock: `15:23:30.123456789-00:00:00.000000100`
-/// is 100 nanoseconds earlier than its clock says.
-pub fn Moment::instant(self : Moment) -> (Int64, Int32)? {
-  match self {
-    Zoned(date~, time~, zone~) => {
-      // The seconds are counted on their own rather than as one number of
-      // nanoseconds, which would run out in 2262 and this library's years do not.
-      let offset = zone.nanos()
-      let mut offset_seconds = offset / 1_000_000_000L
-      if offset % 1_000_000_000L < 0L {
-        offset_seconds = offset_seconds - 1L
+/// The year itself is the `year` field, which is signed and needs no era to be
+/// unambiguous.
+pub fn Date::era_year(self : Date) -> Int32? {
+  let _ = self
+  None
+}
+
+///|
+/// How far apart two dates are, in the units asked for.
+///
+/// From a week down the answer is a count of days. A month is not a number of
+/// days, so from a month up the answer is the whole months that fit and what is
+/// left over: January the thirty-first to February the twenty-eighth is
+/// twenty-eight days, because a month that clamps its day is not a month the
+/// other end agrees with.
+///
+///     let from = @moondate.Date::new(2024, 1, 31)
+///     let to = @moondate.Date::new(2024, 3, 1)
+///     assert_eq(from.until(to, largest_unit=@moondate.TimeUnit::Months).to_string(), "P1M1D")
+///     assert_eq(from.until(to).to_string(), "P30D")
+pub fn Date::until(
+  self : Date,
+  other : Date,
+  largest_unit~ : TimeUnit = Days,
+) -> Period {
+  let days = other.days() - self.days()
+  match largest_unit {
+    Weeks => {
+      let weeks = days / 7
+      { ..zero, weeks: weeks.to_int64(), days: (days % 7).to_int64(), }
+    }
+    Days => { ..zero, days: days.to_int64(), }
+    _ => {
+      let mut months = other.year.to_int64() * 12L +
+        other.month.to_int64() -
+        (self.year.to_int64() * 12L + self.month.to_int64())
+      if months != 0L {
+        let travel = if months > 0L { 1L } else { -1L }
+        if (other.day - self.day).to_int64() * travel < 0L {
+          months = months - travel
+        }
       }
-      let offset_rest = offset - offset_seconds * 1_000_000_000L
-      let mut seconds = date.days().to_int64() * 86400L +
-        time.nanos() / 1_000_000_000L -
-        offset_seconds
-      let mut nano = time.nanos() % 1_000_000_000L - offset_rest
-      if nano < 0L {
-        seconds = seconds - 1L
-        nano = nano + 1_000_000_000L
-      }
-      Some((seconds, nano.to_int()))
+      let anchor = self.plus_months(months.to_int())
+      let rest = other.days() - anchor.days()
+      let years = if largest_unit == Years { months / 12L } else { 0L }
+      { ..zero, years, months: months - years * 12L, days: rest.to_int64(), }
     }
-    _ => None
-  }
-}
-
-///|
-/// The moment `span` later.
-///
-/// A bare date moves by whole days and a bare time wraps within the day, because
-/// that is all each of them can mean.
-pub fn Moment::plus(self : Moment, span : Span) -> Moment {
-  match self {
-    Zoned(date~, time~, zone~) => {
-      let (d, t) = shift(date, time, span)
-      Zoned(date=d, time=t, zone~)
-    }
-    Plain(date~, time~) => {
-      let (d, t) = shift(date, time, span)
-      Plain(date=d, time=t)
-    }
-    Day(date~) => Day(date=date.plus_days((span.nanos / day.nanos).to_int()))
-    Clock(time~) => {
-      let total = (time.nanos() + span.nanos) % day.nanos
-      Clock(time=clock_of(if total < 0 { total + day.nanos } else { total }))
-    }
-  }
-}
-
-///|
-/// A date and a time moved by a span, carrying into the date.
-fn shift(date : Date, time : Time, span : Span) -> (Date, Time) {
-  let total = time.nanos() + span.nanos
-  let mut days = total / day.nanos
-  let mut rest = total % day.nanos
-  if rest < 0 {
-    rest = rest + day.nanos
-    days = days - 1L
-  }
-  (date.plus_days(days.to_int()), clock_of(rest))
-}
-
-///|
-/// Nanoseconds since midnight as a time.
-fn clock_of(nanos : Int64) -> Time {
-  let s = nanos / 1_000_000_000L
-  {
-    hour: (s / 3600L).to_int(),
-    minute: (s / 60L % 60L).to_int(),
-    second: (s % 60L).to_int(),
-    nano: (nanos % 1_000_000_000L).to_int(),
   }
 }

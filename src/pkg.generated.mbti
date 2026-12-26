@@ -3,6 +3,8 @@ package "moonbitstack/moondate"
 
 import {
   "moonbitlang/core/debug",
+  "moonbitlang/core/json",
+  "moonbitstack/moonknob",
 }
 
 // Values
@@ -44,9 +46,13 @@ pub const UnixDate : String = "Mon Jan _2 15:04:05 MST 2006"
 
 pub fn asn1(StringView) -> Moment raise Refused
 
+pub let date_config : DateConfig
+
 pub let day : Span
 
 pub let end_of_day : Time
+
+pub let english_names : LocaleNames
 
 pub let hour : Span
 
@@ -84,7 +90,9 @@ pub fn round_increment(Int64, Int64, Rounding) -> Int64
 
 pub let second : Span
 
-pub fn strptime(StringView, StringView) -> Moment raise Refused
+pub fn strptime(StringView, StringView, names? : LocaleNames) -> Moment raise Refused
+
+pub let unix_epoch : Instant
 
 pub let zero : Period
 
@@ -103,21 +111,36 @@ pub fn Refused::to_string(Self) -> String
 pub impl Show for Refused
 
 // Types and methods
-#derive(Compare, Eq, @debug.Debug)
+type CompiledLayout
+pub fn CompiledLayout::compile(StringView) -> Self
+pub fn CompiledLayout::format(Self, Moment) -> String
+pub fn CompiledLayout::parse(Self, StringView) -> Moment raise Refused
+pub fn CompiledLayout::source(Self) -> String
+
+type CompiledPattern
+pub fn CompiledPattern::compile(StringView) -> Self
+pub fn CompiledPattern::format(Self, Moment) -> String
+pub fn CompiledPattern::parse(Self, StringView) -> Moment raise Refused
+pub fn CompiledPattern::source(Self) -> String
+
+#derive(Compare, Eq, Hash, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct Date {
   year : Int32
   month : Int32
   day : Int32
 }
-pub fn Date::add(Self, Period) -> Self raise Refused
+pub fn Date::add(Self, Period, overflow? : Overflow) -> Self raise Refused
 pub fn Date::compare(Self, Self) -> Int32
 pub fn Date::days(Self) -> Int32
 pub fn Date::diff(Self, Self) -> Span
 pub fn Date::equal(Self, Self) -> Bool
 pub fn Date::era(Self) -> String?
 pub fn Date::era_year(Self) -> Int32?
+pub fn Date::from_json(@json.Json, @json.DecodeContext) -> Self raise @json.JsonDecodeError
 pub fn Date::ge(Self, Self) -> Bool
 pub fn Date::gt(Self, Self) -> Bool
+pub fn Date::hash(Self) -> Int32
+pub fn Date::hash_combine(Self, Hasher) -> Unit
 pub fn Date::isocalendar(Self) -> (Int32, Int32, Int32)
 pub fn Date::isoweekday(Self) -> Int32
 pub fn Date::le(Self, Self) -> Bool
@@ -132,7 +155,8 @@ pub fn Date::output(Self, &Logger) -> Unit
 pub fn Date::plus_days(Self, Int32) -> Self
 pub fn Date::plus_months(Self, Int32) -> Self
 pub fn Date::replace(Self, year? : Int32, month? : Int32, day? : Int32) -> Self raise Refused
-pub fn Date::subtract(Self, Period) -> Self raise Refused
+pub fn Date::subtract(Self, Period, overflow? : Overflow) -> Self raise Refused
+pub fn Date::to_json(Self) -> @json.Json
 pub fn Date::to_repr(Self) -> @debug.Repr
 pub fn Date::to_string(Self) -> String
 pub fn Date::until(Self, Self, largest_unit? : TimeUnit) -> Period
@@ -140,7 +164,96 @@ pub fn Date::weekday(Self) -> Int32
 pub fn Date::yearday(Self) -> Int32
 pub impl Show for Date
 
-#derive(Eq, @debug.Debug)
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
+pub(all) struct DateConfig {
+  fold : Fold
+  offset_policy : OffsetPolicy
+  overflow : Overflow
+  rounding : Rounding
+  rrule_max_steps : Int32
+}
+pub fn DateConfig::equal(Self, Self) -> Bool
+pub fn DateConfig::from_json(@json.Json, @json.DecodeContext) -> Self raise @json.JsonDecodeError
+pub fn DateConfig::not_equal(Self, Self) -> Bool
+#callsite(autofill(loc))
+pub fn DateConfig::resolve(config? : Self, fold? : Fold, offset_policy? : OffsetPolicy, overflow? : Overflow, rounding? : Rounding, rrule_max_steps? : Int32, wins? : @moonknob.Wins, clash? : @moonknob.OnClash[Self], loc~ : SourceLoc) -> Self
+pub fn DateConfig::to_json(Self) -> @json.Json
+pub fn DateConfig::to_repr(Self) -> @debug.Repr
+
+#derive(Compare, Eq, Hash, @debug.Debug, @json.FromJson, @json.ToJson)
+pub(all) enum Fold {
+  Compatible
+  Earlier
+  Later
+  Reject
+}
+pub fn Fold::compare(Self, Self) -> Int32
+pub fn Fold::equal(Self, Self) -> Bool
+pub fn Fold::from_json(@json.Json, @json.DecodeContext) -> Self raise @json.JsonDecodeError
+pub fn Fold::ge(Self, Self) -> Bool
+pub fn Fold::gt(Self, Self) -> Bool
+pub fn Fold::hash(Self) -> Int32
+pub fn Fold::hash_combine(Self, Hasher) -> Unit
+pub fn Fold::le(Self, Self) -> Bool
+pub fn Fold::lt(Self, Self) -> Bool
+pub fn Fold::not_equal(Self, Self) -> Bool
+pub fn Fold::output(Self, &Logger) -> Unit
+pub fn Fold::to_json(Self) -> @json.Json
+pub fn Fold::to_repr(Self) -> @debug.Repr
+pub fn Fold::to_string(Self) -> String
+pub impl Show for Fold
+
+#derive(Compare, Eq, Hash, @debug.Debug, @json.FromJson, @json.ToJson)
+pub(all) struct Instant {
+  seconds : Int64
+  nanos : Int32
+}
+pub fn Instant::compare(Self, Self) -> Int32
+pub fn Instant::diff_parts(Self, Self) -> (Int64, Int32)
+pub fn Instant::epoch(Self) -> Int64
+pub fn Instant::equal(Self, Self) -> Bool
+pub fn Instant::from_json(@json.Json, @json.DecodeContext) -> Self raise @json.JsonDecodeError
+pub fn Instant::from_moment(Moment) -> Self?
+pub fn Instant::from_unix(Int64, nanos? : Int32) -> Self
+pub fn Instant::from_unix_nanos(Int64) -> Self
+pub fn Instant::ge(Self, Self) -> Bool
+pub fn Instant::gt(Self, Self) -> Bool
+pub fn Instant::hash(Self) -> Int32
+pub fn Instant::hash_combine(Self, Hasher) -> Unit
+pub fn Instant::le(Self, Self) -> Bool
+pub fn Instant::lt(Self, Self) -> Bool
+pub fn Instant::minus(Self, Span) -> Self
+pub fn Instant::not_equal(Self, Self) -> Bool
+pub fn Instant::output(Self, &Logger) -> Unit
+pub fn Instant::plus(Self, Span) -> Self
+pub fn Instant::round(Self, smallest_unit~ : TimeUnit, increment? : Int64, rounding? : Rounding) -> Self raise Refused
+pub fn Instant::since(Self, Self) -> Span raise Refused
+pub fn Instant::subsec_nanos(Self) -> Int32
+pub fn Instant::to_iso_string(Self) -> String
+pub fn Instant::to_json(Self) -> @json.Json
+pub fn Instant::to_moment(Self, zone? : Zone) -> Moment
+pub fn Instant::to_repr(Self) -> @debug.Repr
+pub fn Instant::to_string(Self) -> String
+pub fn Instant::to_unix_nanos(Self) -> Int64?
+pub fn Instant::until(Self, Self) -> Span raise Refused
+pub impl Show for Instant
+
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
+pub(all) struct LocaleNames {
+  months_short : Array[String]
+  months_long : Array[String]
+  weekdays_short : Array[String]
+  weekdays_long : Array[String]
+  am : String
+  pm : String
+}
+pub fn LocaleNames::equal(Self, Self) -> Bool
+pub fn LocaleNames::from_json(@json.Json, @json.DecodeContext) -> Self raise @json.JsonDecodeError
+pub fn LocaleNames::not_equal(Self, Self) -> Bool
+pub fn LocaleNames::to_json(Self) -> @json.Json
+pub fn LocaleNames::to_repr(Self) -> @debug.Repr
+
+#derive(Eq, Hash, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) enum Moment {
   Zoned(date~ : Date, time~ : Time, zone~ : Zone)
   Plain(date~ : Date, time~ : Time)
@@ -155,6 +268,9 @@ pub fn Moment::date(Self) -> Date?
 pub fn Moment::diff(Self, Self) -> Span?
 pub fn Moment::epoch(Self) -> Int64?
 pub fn Moment::equal(Self, Self) -> Bool
+pub fn Moment::from_json(@json.Json, @json.DecodeContext) -> Self raise @json.JsonDecodeError
+pub fn Moment::hash(Self) -> Int32
+pub fn Moment::hash_combine(Self, Hasher) -> Unit
 pub fn Moment::http_text(Self) -> String raise Refused
 pub fn Moment::instant(Self) -> (Int64, Int32)?
 pub fn Moment::isocalendar(Self) -> (Int32, Int32, Int32)?
@@ -167,11 +283,12 @@ pub fn Moment::output(Self, &Logger) -> Unit
 pub fn Moment::pattern(Self, StringView) -> String
 pub fn Moment::plus(Self, Span) -> Self
 pub fn Moment::replace(Self, year? : Int32, month? : Int32, day? : Int32, hour? : Int32, minute? : Int32, second? : Int32, nano? : Int32, zone? : Zone) -> Self raise Refused
-pub fn Moment::strftime(Self, StringView) -> String
+pub fn Moment::strftime(Self, StringView, names? : LocaleNames) -> String
 pub fn Moment::time(Self) -> Time
 pub fn Moment::timestamp(Self) -> Double?
 pub fn Moment::timetuple(Self) -> (Int32, Int32, Int32, Int32, Int32, Int32, Int32, Int32, Int32)
 pub fn Moment::to_iso_string(Self) -> String
+pub fn Moment::to_json(Self) -> @json.Json
 pub fn Moment::to_repr(Self) -> @debug.Repr
 pub fn Moment::to_string(Self) -> String
 pub fn Moment::to_utc_string(Self) -> String raise Refused
@@ -180,7 +297,51 @@ pub fn Moment::weekday(Self) -> Int32?
 pub fn Moment::zone(Self) -> Zone?
 pub impl Show for Moment
 
-#derive(Eq, @debug.Debug)
+#derive(Compare, Eq, Hash, @debug.Debug, @json.FromJson, @json.ToJson)
+pub(all) enum OffsetPolicy {
+  Prefer
+  Ignore
+  Use
+  Reject
+}
+pub fn OffsetPolicy::compare(Self, Self) -> Int32
+pub fn OffsetPolicy::equal(Self, Self) -> Bool
+pub fn OffsetPolicy::from_json(@json.Json, @json.DecodeContext) -> Self raise @json.JsonDecodeError
+pub fn OffsetPolicy::ge(Self, Self) -> Bool
+pub fn OffsetPolicy::gt(Self, Self) -> Bool
+pub fn OffsetPolicy::hash(Self) -> Int32
+pub fn OffsetPolicy::hash_combine(Self, Hasher) -> Unit
+pub fn OffsetPolicy::le(Self, Self) -> Bool
+pub fn OffsetPolicy::lt(Self, Self) -> Bool
+pub fn OffsetPolicy::not_equal(Self, Self) -> Bool
+pub fn OffsetPolicy::output(Self, &Logger) -> Unit
+pub fn OffsetPolicy::to_json(Self) -> @json.Json
+pub fn OffsetPolicy::to_repr(Self) -> @debug.Repr
+pub fn OffsetPolicy::to_string(Self) -> String
+pub impl Show for OffsetPolicy
+
+#derive(Compare, Eq, Hash, @debug.Debug, @json.FromJson, @json.ToJson)
+pub(all) enum Overflow {
+  Constrain
+  Reject
+}
+pub fn Overflow::compare(Self, Self) -> Int32
+pub fn Overflow::equal(Self, Self) -> Bool
+pub fn Overflow::from_json(@json.Json, @json.DecodeContext) -> Self raise @json.JsonDecodeError
+pub fn Overflow::ge(Self, Self) -> Bool
+pub fn Overflow::gt(Self, Self) -> Bool
+pub fn Overflow::hash(Self) -> Int32
+pub fn Overflow::hash_combine(Self, Hasher) -> Unit
+pub fn Overflow::le(Self, Self) -> Bool
+pub fn Overflow::lt(Self, Self) -> Bool
+pub fn Overflow::not_equal(Self, Self) -> Bool
+pub fn Overflow::output(Self, &Logger) -> Unit
+pub fn Overflow::to_json(Self) -> @json.Json
+pub fn Overflow::to_repr(Self) -> @debug.Repr
+pub fn Overflow::to_string(Self) -> String
+pub impl Show for Overflow
+
+#derive(Eq, Hash, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct Period {
   years : Int64
   months : Int64
@@ -194,8 +355,11 @@ pub(all) struct Period {
 pub fn Period::add(Self, Self) -> Self
 pub fn Period::compare(Self, Self, start? : Date) -> Int32 raise Refused
 pub fn Period::equal(Self, Self) -> Bool
+pub fn Period::from_json(@json.Json, @json.DecodeContext) -> Self raise @json.JsonDecodeError
 pub fn Period::has_date(Self) -> Bool
 pub fn Period::has_mixed_sign(Self) -> Bool
+pub fn Period::hash(Self) -> Int32
+pub fn Period::hash_combine(Self, Hasher) -> Unit
 pub fn Period::is_zero(Self) -> Bool
 pub fn Period::neg(Self) -> Self
 pub fn Period::new(years? : Int64, months? : Int64, weeks? : Int64, days? : Int64, hours? : Int64, minutes? : Int64, seconds? : Int64, millis? : Int64, micros? : Int64, nanos? : Int64) -> Self
@@ -206,12 +370,16 @@ pub fn Period::parse(StringView) -> Self raise Refused
 pub fn Period::round(Self, smallest_unit~ : TimeUnit, increment? : Int64, rounding? : Rounding, start? : Date) -> Self raise Refused
 pub fn Period::sign(Self) -> Int32
 pub fn Period::span(Self) -> Span
+pub fn Period::to_json(Self) -> @json.Json
 pub fn Period::to_repr(Self) -> @debug.Repr
 pub fn Period::to_string(Self) -> String
 pub fn Period::total(Self, unit~ : TimeUnit, start? : Date) -> Double raise Refused
+pub impl Add for Period
+pub impl Neg for Period
 pub impl Show for Period
+pub impl Sub for Period
 
-#derive(Eq, @debug.Debug)
+#derive(Compare, Eq, Hash, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) enum Rounding {
   Ceil
   Floor
@@ -223,11 +391,20 @@ pub(all) enum Rounding {
   HalfTrunc
   HalfEven
 }
+pub fn Rounding::compare(Self, Self) -> Int32
 pub fn Rounding::equal(Self, Self) -> Bool
+pub fn Rounding::from_json(@json.Json, @json.DecodeContext) -> Self raise @json.JsonDecodeError
+pub fn Rounding::ge(Self, Self) -> Bool
+pub fn Rounding::gt(Self, Self) -> Bool
+pub fn Rounding::hash(Self) -> Int32
+pub fn Rounding::hash_combine(Self, Hasher) -> Unit
+pub fn Rounding::le(Self, Self) -> Bool
+pub fn Rounding::lt(Self, Self) -> Bool
 pub fn Rounding::not_equal(Self, Self) -> Bool
+pub fn Rounding::to_json(Self) -> @json.Json
 pub fn Rounding::to_repr(Self) -> @debug.Repr
 
-#derive(Compare, Eq, @debug.Debug)
+#derive(Compare, Eq, Hash, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct Span {
   nanos : Int64
 }
@@ -235,8 +412,11 @@ pub fn Span::abs(Self) -> Self
 pub fn Span::add(Self, Self) -> Self
 pub fn Span::compare(Self, Self) -> Int32
 pub fn Span::equal(Self, Self) -> Bool
+pub fn Span::from_json(@json.Json, @json.DecodeContext) -> Self raise @json.JsonDecodeError
 pub fn Span::ge(Self, Self) -> Bool
 pub fn Span::gt(Self, Self) -> Bool
+pub fn Span::hash(Self) -> Int32
+pub fn Span::hash_combine(Self, Hasher) -> Unit
 pub fn Span::le(Self, Self) -> Bool
 pub fn Span::lt(Self, Self) -> Bool
 pub fn Span::neg(Self) -> Self
@@ -246,10 +426,14 @@ pub fn Span::of(Self, Int64) -> Self
 pub fn Span::parts(Self) -> (Int32, Int32, Int32)
 pub fn Span::seconds(Self) -> Int64
 pub fn Span::sub(Self, Self) -> Self
+pub fn Span::to_json(Self) -> @json.Json
 pub fn Span::to_repr(Self) -> @debug.Repr
 pub fn Span::total_seconds(Self) -> Double
+pub impl Add for Span
+pub impl Neg for Span
+pub impl Sub for Span
 
-#derive(Compare, Eq, @debug.Debug)
+#derive(Compare, Eq, Hash, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct Time {
   hour : Int32
   minute : Int32
@@ -257,21 +441,27 @@ pub(all) struct Time {
   nano : Int32
 }
 pub fn Time::compare(Self, Self) -> Int32
+pub fn Time::diff(Self, Self) -> Span
 pub fn Time::equal(Self, Self) -> Bool
+pub fn Time::from_json(@json.Json, @json.DecodeContext) -> Self raise @json.JsonDecodeError
 pub fn Time::ge(Self, Self) -> Bool
 pub fn Time::gt(Self, Self) -> Bool
+pub fn Time::hash(Self) -> Int32
+pub fn Time::hash_combine(Self, Hasher) -> Unit
 pub fn Time::le(Self, Self) -> Bool
 pub fn Time::lt(Self, Self) -> Bool
 pub fn Time::nanos(Self) -> Int64
 pub fn Time::new(Int32, Int32, second? : Int32, nano? : Int32) -> Self raise Refused
 pub fn Time::not_equal(Self, Self) -> Bool
 pub fn Time::output(Self, &Logger) -> Unit
+pub fn Time::plus(Self, Span) -> Self
 pub fn Time::replace(Self, hour? : Int32, minute? : Int32, second? : Int32, nano? : Int32) -> Self raise Refused
+pub fn Time::to_json(Self) -> @json.Json
 pub fn Time::to_repr(Self) -> @debug.Repr
 pub fn Time::to_string(Self) -> String
 pub impl Show for Time
 
-#derive(Eq, @debug.Debug)
+#derive(Compare, Eq, Hash, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) enum TimeUnit {
   Years
   Months
@@ -284,14 +474,23 @@ pub(all) enum TimeUnit {
   Micros
   Nanos
 }
+pub fn TimeUnit::compare(Self, Self) -> Int32
 pub fn TimeUnit::equal(Self, Self) -> Bool
+pub fn TimeUnit::from_json(@json.Json, @json.DecodeContext) -> Self raise @json.JsonDecodeError
+pub fn TimeUnit::ge(Self, Self) -> Bool
+pub fn TimeUnit::gt(Self, Self) -> Bool
+pub fn TimeUnit::hash(Self) -> Int32
+pub fn TimeUnit::hash_combine(Self, Hasher) -> Unit
 pub fn TimeUnit::is_exact(Self) -> Bool
+pub fn TimeUnit::le(Self, Self) -> Bool
+pub fn TimeUnit::lt(Self, Self) -> Bool
 pub fn TimeUnit::nanos(Self) -> Int64?
 pub fn TimeUnit::not_equal(Self, Self) -> Bool
 pub fn TimeUnit::order(Self) -> Int32
+pub fn TimeUnit::to_json(Self) -> @json.Json
 pub fn TimeUnit::to_repr(Self) -> @debug.Repr
 
-#derive(Eq, @debug.Debug)
+#derive(Eq, Hash, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) enum Zone {
   Utc
   Offset(Int32)
@@ -300,21 +499,29 @@ pub(all) enum Zone {
 }
 pub fn Zone::abbrev(Self) -> String
 pub fn Zone::equal(Self, Self) -> Bool
+pub fn Zone::from_json(@json.Json, @json.DecodeContext) -> Self raise @json.JsonDecodeError
+pub fn Zone::hash(Self) -> Int32
+pub fn Zone::hash_combine(Self, Hasher) -> Unit
 pub fn Zone::minutes(Self) -> Int32
 pub fn Zone::name(Self) -> String
 pub fn Zone::nanos(Self) -> Int64
 pub fn Zone::not_equal(Self, Self) -> Bool
 pub fn Zone::seconds(Self) -> Int32
+pub fn Zone::to_json(Self) -> @json.Json
 pub fn Zone::to_repr(Self) -> @debug.Repr
 
-#derive(Eq, @debug.Debug)
+#derive(Eq, Hash, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct ZoneName {
   name : String
   offset : Int32
   abbrev : String
 }
 pub fn ZoneName::equal(Self, Self) -> Bool
+pub fn ZoneName::from_json(@json.Json, @json.DecodeContext) -> Self raise @json.JsonDecodeError
+pub fn ZoneName::hash(Self) -> Int32
+pub fn ZoneName::hash_combine(Self, Hasher) -> Unit
 pub fn ZoneName::not_equal(Self, Self) -> Bool
+pub fn ZoneName::to_json(Self) -> @json.Json
 pub fn ZoneName::to_repr(Self) -> @debug.Repr
 
 // Type aliases

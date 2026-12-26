@@ -16,14 +16,11 @@ pub extend Direction with Debug::{to_repr}
 pub extend Direction with Eq::{not_equal, equal}
 
 ///|
-/// The date and the time the clocks read at the instant.
 fn wall_of(value : ZonedDateTime) -> (@moondate.Date, @moondate.Time) {
   parts_at(value.epoch, value.nano, value.tz)
 }
 
 ///|
-/// The instant a wall clock names in the zone this value is carried in, keeping
-/// the offset that was in force before the edit where the zone still has it.
 fn instant_at(
   value : ZonedDateTime,
   date : @moondate.Date,
@@ -35,12 +32,6 @@ fn instant_at(
 }
 
 ///|
-/// The instant a wall clock names, answered the way the default disambiguation
-/// answers it and without the error a refusal would raise.
-///
-/// The default answer never refuses — a clock that reads twice takes the earlier
-/// reading and one that reads never takes the later — so this is the same instant
-/// [`Fold::Compatible`] gives, written where a caller has no error to raise.
 fn instant_compatible(
   tz : Tz,
   date : @moondate.Date,
@@ -51,6 +42,159 @@ fn instant_compatible(
     Ambiguous(earlier~, ..) => earlier
     Skipped(later~, ..) => later
   }
+}
+
+///|
+fn place(
+  date : @moondate.Date,
+  time : @moondate.Time,
+  tz : Tz,
+  old_offset : Int32?,
+  offset~ : OffsetPolicy = Prefer,
+  fold~ : Fold = Compatible,
+) -> Int64 raise Refused {
+  let wall = date.days().to_int64() * 86400L + time.nanos() / 1_000_000_000L
+  match (offset, old_offset) {
+    (Use, Some(old)) => wall - old.to_int64()
+    (Ignore, _) => tz.epoch(date, time, fold~)
+    (Prefer | Reject, Some(old)) => {
+      let candidate = wall - old.to_int64()
+      if tz.offset(candidate) == old {
+        candidate
+      } else if offset == Reject {
+        raise Missing(text="the offset is no longer in force at this reading")
+      } else {
+        tz.epoch(date, time, fold~)
+      }
+    }
+    _ => tz.epoch(date, time, fold~)
+  }
+}
+
+///|
+/// The instant with the year changed, the rest of the reading kept.
+pub fn ZonedDateTime::with_year(
+  self : ZonedDateTime,
+  year : Int32,
+  offset~ : OffsetPolicy = Prefer,
+  fold~ : Fold = Compatible,
+) -> ZonedDateTime raise Refused {
+  let d = self.date()
+  let date = @moondate.Date::new(year, d.month, d.day) catch {
+    e => raise BadDate(e)
+  }
+  let epoch = place(
+    date,
+    self.time(),
+    self.tz,
+    Some(self.offset()),
+    offset~,
+    fold~,
+  )
+  { epoch, nano: self.nano, tz: self.tz, }
+}
+
+///|
+/// The instant with the month changed, the rest of the reading kept. A month that
+/// leaves no such day — the thirty-first into February — is refused as
+/// [`Refused::BadDate`].
+pub fn ZonedDateTime::with_month(
+  self : ZonedDateTime,
+  month : Int32,
+  offset~ : OffsetPolicy = Prefer,
+  fold~ : Fold = Compatible,
+) -> ZonedDateTime raise Refused {
+  let d = self.date()
+  let date = @moondate.Date::new(d.year, month, d.day) catch {
+    e => raise BadDate(e)
+  }
+  let epoch = place(
+    date,
+    self.time(),
+    self.tz,
+    Some(self.offset()),
+    offset~,
+    fold~,
+  )
+  { epoch, nano: self.nano, tz: self.tz, }
+}
+
+///|
+/// The instant with the day changed, the rest of the reading kept. A day the
+/// month does not have is refused as [`Refused::BadDate`].
+pub fn ZonedDateTime::with_day(
+  self : ZonedDateTime,
+  day : Int32,
+  offset~ : OffsetPolicy = Prefer,
+  fold~ : Fold = Compatible,
+) -> ZonedDateTime raise Refused {
+  let d = self.date()
+  let date = @moondate.Date::new(d.year, d.month, day) catch {
+    e => raise BadDate(e)
+  }
+  let epoch = place(
+    date,
+    self.time(),
+    self.tz,
+    Some(self.offset()),
+    offset~,
+    fold~,
+  )
+  { epoch, nano: self.nano, tz: self.tz, }
+}
+
+///|
+/// The instant with the hour changed, the rest of the reading kept.
+pub fn ZonedDateTime::with_hour(
+  self : ZonedDateTime,
+  hour : Int32,
+  offset~ : OffsetPolicy = Prefer,
+  fold~ : Fold = Compatible,
+) -> ZonedDateTime raise Refused {
+  let (d, t) = parts_at(self.epoch, self.nano, self.tz)
+  let time = t.replace(hour~) catch { e => raise BadDate(e) }
+  let epoch = place(d, time, self.tz, Some(self.offset()), offset~, fold~)
+  { epoch, nano: self.nano, tz: self.tz, }
+}
+
+///|
+/// The instant with the minute changed, the rest of the reading kept.
+pub fn ZonedDateTime::with_minute(
+  self : ZonedDateTime,
+  minute : Int32,
+  offset~ : OffsetPolicy = Prefer,
+  fold~ : Fold = Compatible,
+) -> ZonedDateTime raise Refused {
+  let (d, t) = parts_at(self.epoch, self.nano, self.tz)
+  let time = t.replace(minute~) catch { e => raise BadDate(e) }
+  let epoch = place(d, time, self.tz, Some(self.offset()), offset~, fold~)
+  { epoch, nano: self.nano, tz: self.tz, }
+}
+
+///|
+/// The instant with the second changed, the rest of the reading kept.
+pub fn ZonedDateTime::with_second(
+  self : ZonedDateTime,
+  second : Int32,
+  offset~ : OffsetPolicy = Prefer,
+  fold~ : Fold = Compatible,
+) -> ZonedDateTime raise Refused {
+  let (d, t) = parts_at(self.epoch, self.nano, self.tz)
+  let time = t.replace(second~) catch { e => raise BadDate(e) }
+  let epoch = place(d, time, self.tz, Some(self.offset()), offset~, fold~)
+  { epoch, nano: self.nano, tz: self.tz, }
+}
+
+///|
+/// The instant with the nanoseconds changed, the rest of the reading kept.
+///
+/// The offset is in seconds, so the seconds the instant names are not moved: only
+/// the fraction is replaced, and the reading is read back from the zone.
+pub fn ZonedDateTime::with_nanos(
+  self : ZonedDateTime,
+  nanos : Int32,
+) -> ZonedDateTime {
+  { epoch: self.epoch, nano: nanos, tz: self.tz, }
 }
 
 ///|
@@ -100,9 +244,6 @@ pub fn ZonedDateTime::with_fields(
   let minute = minute.unwrap_or(was_time.minute)
   let second = second.unwrap_or(was_time.second)
   let nano = nano.unwrap_or(was_time.nano)
-  // A field that is out of range is folded into it when the edit is allowed to
-  // fit rather than refuse: an hour of twenty-five is eleven at night, the way a
-  // day of thirty-one in a thirty-day month is the thirtieth.
   let (date, time) = if strict {
     let time = @moondate.Time::new(hour, minute, second~, nano~) catch {
       e => raise BadDate(e)
@@ -124,8 +265,6 @@ pub fn ZonedDateTime::with_fields(
 }
 
 ///|
-/// The last day `month` has in `year`, for a field edit that lands on one the
-/// month does not have.
 fn clamp_day(year : Int32, month : Int32, day : Int32) -> Int32 {
   let last = @moondate.length(year, month)
   if day > last {
@@ -138,7 +277,6 @@ fn clamp_day(year : Int32, month : Int32, day : Int32) -> Int32 {
 }
 
 ///|
-/// A number folded into a range, for a field edit that fits rather than refuses.
 fn clamp(n : Int32, low : Int32, high : Int32) -> Int32 {
   if n < low {
     low
@@ -150,8 +288,6 @@ fn clamp(n : Int32, low : Int32, high : Int32) -> Int32 {
 }
 
 ///|
-/// A month folded into the twelve a year has, for a field edit that is allowed to
-/// fit rather than refuse.
 fn clamp_month(month : Int32) -> Int32 {
   if month < 1 {
     1

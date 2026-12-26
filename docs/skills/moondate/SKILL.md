@@ -15,11 +15,18 @@ moon add moonbitstack/moondate
 
 | Package | Import | Brings |
 |:--|:--|:--|
-| calendar and text | `moonbitstack/moondate` | `Date`, `Time`, `Moment`, `Span`, `Zone`, `parse`, `strftime`, `layout`, `pattern`, `http`, `asn1` |
-| schedules | `moonbitstack/moondate/cron` | `Cron`, `parse`, `next` |
-| zones | `moonbitstack/moondate/zone` | `Tz`, `ZonedDateTime`, `Rule`, `Local`, `Fold`, `Reading` |
-| the database | `moonbitstack/moondate/tzdata` | `load`, `find`, `zones`, `links`, `release` |
-| the machine's zones | `moonbitstack/moondate/zoneinfo` | `open`, `named`, `system`, `directory` |
+| calendar and text | `moonbitstack/moondate` | `Date`, `Time`, `Instant`, `Moment`, `Span`, `Period`, `Zone`, `DateConfig`, `parse`, `strftime`, `layout`, `pattern`, `http`, `asn1` |
+| periods | `moonbitstack/moondate/period` | `Period`, `Overflow`, `add`, `subtract`, `add_moment`, `until`, `since`, `round`, `total`, `compare` |
+| formatting | `moonbitstack/moondate/fmt` | `parse_ixdtf`, `format_ixdtf`, `compile_layout`, `compile_pattern`, `strftime`, `strptime`, `http`, `asn1` |
+| calendars | `moonbitstack/moondate/cal` | `CalendarSystem`, `Calendar` (15 calendars), `CalDate`, `from_iso`, `to_iso` |
+| physical scales | `moonbitstack/moondate/scale` | `LeapTable`, `TaiInstant`, `GpsTime`, `TerrestrialTime`, `JulianDate`, `ModifiedJulianDate` |
+| schedules | `moonbitstack/moondate/cron` | `Cron`, `parse`, `matches`, `next`, `prev`, `next_zoned`, `prev_zoned`, `iter_from` |
+| recurrences | `moonbitstack/moondate/rrule` | `RRule`, `RRuleSet`, `parse`, `iter`, `all`, `between`, RFC 5545 & RFC 7529 `RSCALE`/`SKIP` |
+| intervals | `moonbitstack/moondate/interval` | `Interval`, `Allen`, `IntervalSet`, `HolidayCalendar`, `BusinessCalendar` |
+| zones | `moonbitstack/moondate/zone` | `Tz`, `ZonedDateTime`, `TzSource`, `MemoryTzSource`, `Rule`, `Local`, `Fold`, `OffsetPolicy`, `Reading` |
+| the database | `moonbitstack/moondate/tzdata` | `source`, `load`, `find`, `zones`, `links`, `release` |
+| the machine's zones | `moonbitstack/moondate/zoneinfo` | `Loader`, `SystemTzSource`, `open`, `named`, `system`, `directory` |
+| formal laws | `moonbitstack/moondate/laws` | Z3-verified calendar, DST, rounding, TAI, and Allen invariants |
 
 `ZonedDateTime` is in `zone`: the value that keeps a `Tz` rather than one reading
 of it. `Period` is in the root package: a length in calendar units, which the
@@ -183,3 +190,19 @@ day of week are or-ed when both are restricted, which is Vixie cron's rule.
   built by hand can state any `Int64`, but `round`, `total`, `compare` and
   `Date::add` refuse a calendar field past 2^32 - 1 or a clock part past 2^53
   seconds, which is where the ISO text refuses it too.
+
+## Non-ISO calendars, physical time scales, RRULE, and intervals
+
+```moonbit
+let leap = @cal.from_iso(@moondate.Date::new(2025, 7, 25), @cal.Chinese)
+assert_eq(leap.month_code(), "M06L")
+
+let ixdtf = @fmt.parse_ixdtf("2026-12-26T14:00:00+09:00[Asia/Tokyo][u-ca=japanese]")
+assert_eq(ixdtf.cal_date.unwrap().era, "reiwa")
+
+let tai = @scale.TaiInstant::from_instant(@moondate.Instant::from_unix(1483228800L))
+assert_eq(tai.seconds, 1483228837L)
+
+let cal = @interval.BusinessCalendar::new()
+assert_eq(cal.networkdays(@moondate.Date::new(2026, 1, 5), @moondate.Date::new(2026, 1, 9)), 5)
+```

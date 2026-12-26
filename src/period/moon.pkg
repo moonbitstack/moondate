@@ -1,0 +1,5 @@
+// Calendar-aware compound periods: construction, overflow-controlled arithmetic,
+// anchor-relative measurement, rounding, and ISO 8601 duration text.
+import {
+  "moonbitstack/moondate",
+}

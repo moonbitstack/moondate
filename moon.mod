@@ -1,6 +1,6 @@
 name = "moonbitstack/moondate"
 
-version = "0.4.0"
+version = "0.5.0"
 
 readme = "README.md"
 
@@ -12,6 +12,7 @@ keywords = [
   "date",
   "time",
   "datetime",
+  "instant",
   "duration",
   "period",
   "calendar",
@@ -29,6 +30,13 @@ keywords = [
   "fold",
   "posix-tz",
   "rfc9636",
+  "rfc9557",
+  "ixdtf",
+  "rfc5545",
+  "rfc7529",
+  "rrule",
+  "icalendar",
+  "recurrence",
   "temporal",
   "zoneddatetime",
   "rounding",
@@ -43,15 +51,31 @@ keywords = [
   "ldml",
   "parsing",
   "formatting",
+  "tai",
+  "gps-time",
+  "terrestrial-time",
+  "julian-date",
+  "leap-seconds",
+  "chinese-calendar",
+  "lunar-calendar",
+  "hebrew-calendar",
+  "islamic-calendar",
+  "persian-calendar",
+  "allen-intervals",
+  "business-days",
+  "workday",
+  "holidays",
   "chrono",
   "jiff",
   "luxon",
+  "dateutil",
 ]
 
-description = "Dates, times, durations and cron expressions for MoonBit."
+description = "Deterministic dates, times, physical instants, multi-calendar math, IANA TZif zones, five-ecosystem formatting, cron, iCalendar RRULE, and temporal interval algebra."
 
 source = "src"
 
 import {
   "moonbitlang/x@0.5.7",
+  "moonbitstack/moonknob@0.5.0",
 }

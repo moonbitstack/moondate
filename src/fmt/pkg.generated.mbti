@@ -1,0 +1,131 @@
+// Generated file, DON'T EDIT IT
+package "moonbitstack/moondate/fmt"
+
+import {
+  "moonbitlang/core/debug",
+  "moonbitlang/core/json",
+  "moonbitstack/moondate",
+  "moonbitstack/moondate/cal",
+}
+
+// Values
+pub const ANSIC : String = "Mon Jan _2 15:04:05 2006"
+
+pub const DateOnly : String = "2006-01-02"
+
+pub const DateTime : String = "2006-01-02 15:04:05"
+
+pub const Kitchen : String = "3:04PM"
+
+pub const RFC1123 : String = "Mon, 02 Jan 2006 15:04:05 MST"
+
+pub const RFC1123Z : String = "Mon, 02 Jan 2006 15:04:05 -0700"
+
+pub const RFC3339 : String = "2006-01-02T15:04:05Z07:00"
+
+pub const RFC3339Nano : String = "2006-01-02T15:04:05.999999999Z07:00"
+
+pub const RFC822 : String = "02 Jan 06 15:04 MST"
+
+pub const RFC822Z : String = "02 Jan 06 15:04 -0700"
+
+pub const RFC850 : String = "Monday, 02-Jan-06 15:04:05 MST"
+
+pub const RubyDate : String = "Mon Jan 02 15:04:05 -0700 2006"
+
+pub const Stamp : String = "Jan _2 15:04:05"
+
+pub const StampMicro : String = "Jan _2 15:04:05.000000"
+
+pub const StampMilli : String = "Jan _2 15:04:05.000"
+
+pub const StampNano : String = "Jan _2 15:04:05.000000000"
+
+pub const TimeOnly : String = "15:04:05"
+
+pub const UnixDate : String = "Mon Jan _2 15:04:05 MST 2006"
+
+pub fn asn1(StringView) -> @moondate.Moment raise @moondate.Refused
+
+pub fn asn1_text(@moondate.Moment) -> String raise @moondate.Refused
+
+pub fn compile_layout(StringView) -> @moondate.CompiledLayout
+
+pub fn compile_pattern(StringView) -> @moondate.CompiledPattern
+
+pub let english_names : @moondate.LocaleNames
+
+pub fn format_calendar(@moondate.Moment, @cal.Calendar, critical? : Bool, zone_name? : Bool) -> String
+
+pub fn format_ixdtf(Ixdtf) -> String
+
+pub fn http(StringView) -> @moondate.Moment raise @moondate.Refused
+
+pub fn http_text(@moondate.Moment) -> String raise @moondate.Refused
+
+pub fn isoformat(@moondate.Moment, sep? : Char, fraction? : Int32, offset? : Bool, zone_name? : Bool, smallest_unit? : @moondate.TimeUnit, critical? : Bool) -> String
+
+pub fn layout(@moondate.Moment, StringView) -> String
+
+pub fn of_isoformat(StringView) -> @moondate.Moment raise @moondate.Refused
+
+pub fn parse(StringView) -> @moondate.Moment raise @moondate.Refused
+
+pub fn parse_ixdtf(StringView) -> Ixdtf raise @moondate.Refused
+
+pub fn parse_layout(StringView, StringView) -> @moondate.Moment raise @moondate.Refused
+
+pub fn parse_pattern(StringView, StringView) -> @moondate.Moment raise @moondate.Refused
+
+pub fn pattern(@moondate.Moment, StringView) -> String
+
+pub fn strftime(@moondate.Moment, StringView, names? : @moondate.LocaleNames) -> String
+
+pub fn strptime(StringView, StringView, names? : @moondate.LocaleNames) -> @moondate.Moment raise @moondate.Refused
+
+pub fn to_iso_string(@moondate.Moment) -> String
+
+pub fn to_utc_string(@moondate.Moment) -> String raise @moondate.Refused
+
+// Errors
+
+// Types and methods
+#derive(Eq, Hash, @debug.Debug, @json.FromJson, @json.ToJson)
+pub(all) struct Annotation {
+  key : String
+  value : String
+  critical : Bool
+}
+pub fn Annotation::equal(Self, Self) -> Bool
+pub fn Annotation::from_json(@json.Json, @json.DecodeContext) -> Self raise @json.JsonDecodeError
+pub fn Annotation::hash(Self) -> Int32
+pub fn Annotation::hash_combine(Self, Hasher) -> Unit
+pub fn Annotation::not_equal(Self, Self) -> Bool
+pub fn Annotation::to_json(Self) -> @json.Json
+pub fn Annotation::to_repr(Self) -> @debug.Repr
+
+#derive(Eq, @debug.Debug)
+pub(all) struct Ixdtf {
+  moment : @moondate.Moment
+  zone_name : String?
+  zone_critical : Bool
+  calendar : @cal.Calendar?
+  calendar_critical : Bool
+  cal_date : @cal.CalDate?
+  annotations : Array[Annotation]
+}
+pub fn Ixdtf::equal(Self, Self) -> Bool
+pub fn Ixdtf::not_equal(Self, Self) -> Bool
+pub fn Ixdtf::output(Self, &Logger) -> Unit
+pub fn Ixdtf::to_repr(Self) -> @debug.Repr
+pub fn Ixdtf::to_string(Self) -> String
+pub impl Show for Ixdtf
+
+// Type aliases
+pub using @moondate {type CompiledLayout}
+
+pub using @moondate {type CompiledPattern}
+
+pub using @moondate {type LocaleNames}
+
+// Traits

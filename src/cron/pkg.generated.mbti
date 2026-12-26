@@ -4,6 +4,7 @@ package "moonbitstack/moondate/cron"
 import {
   "moonbitlang/core/debug",
   "moonbitstack/moondate",
+  "moonbitstack/moondate/zone",
 }
 
 // Values
@@ -34,12 +35,38 @@ pub(all) struct Cron {
   weekdays : Int32
   star_day : Bool
   star_week : Bool
+  day_rules : Array[DayRule]
+  week_rules : Array[WeekRule]
 }
 pub fn Cron::equal(Self, Self) -> Bool
+pub fn Cron::iter_from(Self, @zone.ZonedDateTime, fold? : @zone.Fold) -> Iter[@zone.ZonedDateTime]
 pub fn Cron::matches(Self, @moondate.Moment) -> Bool
 pub fn Cron::next(Self, @moondate.Moment) -> @moondate.Moment?
+pub fn Cron::next_zoned(Self, @zone.ZonedDateTime, fold? : @zone.Fold) -> @zone.ZonedDateTime?
 pub fn Cron::not_equal(Self, Self) -> Bool
+pub fn Cron::prev(Self, @moondate.Moment) -> @moondate.Moment?
+pub fn Cron::prev_zoned(Self, @zone.ZonedDateTime, fold? : @zone.Fold) -> @zone.ZonedDateTime?
 pub fn Cron::to_repr(Self) -> @debug.Repr
+
+#derive(Eq, @debug.Debug)
+pub(all) enum DayRule {
+  LastDay
+  LastDayOffset(Int32)
+  NearestWeekday(Int32)
+  LastWeekday
+}
+pub fn DayRule::equal(Self, Self) -> Bool
+pub fn DayRule::not_equal(Self, Self) -> Bool
+pub fn DayRule::to_repr(Self) -> @debug.Repr
+
+#derive(Eq, @debug.Debug)
+pub(all) enum WeekRule {
+  LastOfMonth(Int32)
+  NthOfMonth(weekday~ : Int32, nth~ : Int32)
+}
+pub fn WeekRule::equal(Self, Self) -> Bool
+pub fn WeekRule::not_equal(Self, Self) -> Bool
+pub fn WeekRule::to_repr(Self) -> @debug.Repr
 
 // Type aliases
 

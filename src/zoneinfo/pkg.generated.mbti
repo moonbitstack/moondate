@@ -13,6 +13,8 @@ pub fn named(StringView) -> @zone.Tz raise Refused
 
 pub fn open(StringView, name? : String) -> @zone.Tz raise Refused
 
+pub let source : SystemTzSource
+
 pub fn system() -> @zone.Tz raise Refused
 
 // Errors
@@ -31,6 +33,32 @@ pub fn Refused::to_string(Self) -> String
 pub impl Show for Refused
 
 // Types and methods
+pub(all) struct Loader {
+  read_bytes : (String) -> Bytes raise Refused
+  get_env : (String) -> String?
+  default_dir : String
+}
+pub fn Loader::directory(Self) -> String
+pub fn Loader::find_zone(Self, StringView) -> @zone.Tz?
+pub fn Loader::list_zones(Self) -> Array[String]
+pub fn Loader::load_zone(Self, StringView) -> @zone.Tz raise @zone.Refused
+pub fn Loader::named(Self, StringView) -> @zone.Tz raise Refused
+pub fn Loader::new(read_bytes~ : (String) -> Bytes raise Refused, get_env? : (String) -> String?, default_dir? : String) -> Self
+pub fn Loader::open(Self, StringView, name? : String) -> @zone.Tz raise Refused
+pub fn Loader::system(Self) -> @zone.Tz raise Refused
+pub impl @zone.TzSource for Loader
+
+#derive(Default, Eq, @debug.Debug)
+pub(all) struct SystemTzSource {
+}
+pub fn SystemTzSource::default() -> Self
+pub fn SystemTzSource::equal(Self, Self) -> Bool
+pub fn SystemTzSource::find_zone(Self, StringView) -> @zone.Tz?
+pub fn SystemTzSource::list_zones(Self) -> Array[String]
+pub fn SystemTzSource::load_zone(Self, StringView) -> @zone.Tz raise @zone.Refused
+pub fn SystemTzSource::not_equal(Self, Self) -> Bool
+pub fn SystemTzSource::to_repr(Self) -> @debug.Repr
+pub impl @zone.TzSource for SystemTzSource
 
 // Type aliases
 

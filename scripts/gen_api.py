@@ -31,6 +31,22 @@ DERIVED = {
     "to_repr": "The debug representation, from `Debug`.",
     "output": "Writes the text form to a logger, from `Show`.",
     "to_string": "The text form, as a `String`, from `Show`.",
+    "hash": "Computes a 32-bit hash, from `Hash`.",
+    "hash_combine": "Feeds fields into a hasher, from `Hash`.",
+    "to_json": "Serializes to JSON, from `ToJson`.",
+    "from_json": "Deserializes from JSON, from `FromJson`.",
+    "add": "Addition operator `+`, from `Add`.",
+    "sub": "Subtraction operator `-`, from `Sub`.",
+    "neg": "Unary negation operator `-`, from `Neg`.",
+    "default": "Default value, from `Default`.",
+    "calendar_id": "Canonical calendar identifier, from `CalendarSystem`.",
+    "from_iso_date": "Converts an ISO 8601 date into this calendar, from `CalendarSystem`.",
+    "to_iso_date": "Converts a calendar date back to ISO 8601, from `CalendarSystem`.",
+    "load_zone": "Loads a named time zone or raises `Refused`, from `TzSource`.",
+    "find_zone": "Finds a named time zone if present, from `TzSource`.",
+    "list_zones": "Lists available canonical zone names, from `TzSource`.",
+    "is_holiday": "Whether a date is a non-business holiday, from `HolidayCalendar`.",
+    "is_makeup_workday": "Whether a weekend date is a makeup business day, from `HolidayCalendar`.",
 }
 
 
@@ -171,9 +187,10 @@ def ident_of(line: str) -> str | None:
         r"^\s*pub\s+fn\s+([A-Za-z_]\w*(?:::[A-Za-z_]\w*)?)",
         r"^\s*pub\s+let\s+([A-Za-z_]\w*)",
         r"^\s*pub\s+const\s+([A-Za-z_]\w*)",
-        r"^\s*pub\(all\)\s+(?:struct|enum|suberror)\s+([A-Za-z_]\w*)",
+        r"^\s*pub(?:\(all\))?\s+(?:struct|enum|suberror)\s+([A-Za-z_]\w*)",
+        r"^\s*struct\s+([A-Za-z_]\w*)",
         r"^\s*pub\s+typealias\s+([A-Za-z_]\w*)",
-        r"^\s*pub\s+trait\s+([A-Za-z_]\w*)",
+        r"^\s*pub(?:\(open\))?\s+trait\s+([A-Za-z_]\w*)",
     ):
         m = re.match(pat, line)
         if m:
@@ -299,7 +316,7 @@ def parse_mbti(path: Path):
 
 def classify(item: dict):
     first = item["lines"][0]
-    m = re.match(r"^pub(?:\(all\))?\s+(fn|let|const|struct|enum|suberror|impl|typealias|trait)\b\s*([A-Za-z_][\w:]*)?", first)
+    m = re.match(r"^pub(?:\(all\)|\(open\))?\s+(fn|let|const|struct|enum|suberror|impl|typealias|trait)\b\s*([A-Za-z_][\w:]*)?", first)
     if not m:
         return None
     kind, name = m.group(1), m.group(2) or ""
@@ -309,8 +326,8 @@ def classify(item: dict):
     elif kind in ("let", "const"):
         mm = re.search(r"\b(?:let|const)\s+([A-Za-z_]\w*)", first)
         name = mm.group(1) if mm else name
-    elif kind in ("struct", "enum", "suberror"):
-        mm = re.search(r"\b(?:struct|enum|suberror)\s+([A-Za-z_]\w*)", first)
+    elif kind in ("struct", "enum", "suberror", "trait"):
+        mm = re.search(r"\b(?:struct|enum|suberror|trait)\s+([A-Za-z_]\w*)", first)
         name = mm.group(1) if mm else name
         name = name.split("::")[0]
     return {"kind": kind, "name": name, "first": first, "body": item["lines"][1:-1] if len(item["lines"]) > 1 else []}
@@ -386,9 +403,10 @@ def build_package(mbti_path: Path, sources: list[Path], docs: dict, params: dict
         parse_source(src, docs, params)
 
     types: dict[str, dict] = {}
+    traits: dict[str, dict] = {}
     errors: dict[str, dict] = {}
     methods: dict[str, list] = {}
-    model = {"package": package, "types": {}, "errors": {}, "functions": [], "constants": []}
+    model = {"package": package, "types": {}, "traits": {}, "errors": {}, "functions": [], "constants": [], "docs": docs, "params": params}
 
     classified = [classify(it) for it in raw]
     classified = [c for c in classified if c]
@@ -396,6 +414,8 @@ def build_package(mbti_path: Path, sources: list[Path], docs: dict, params: dict
     for c in classified:
         if c["kind"] in ("struct", "enum"):
             types[c["name"]] = c
+        elif c["kind"] == "trait":
+            traits[c["name"]] = c
         elif c["kind"] == "suberror":
             errors[c["name"]] = c
         elif c["kind"] == "fn":
@@ -411,6 +431,10 @@ def build_package(mbti_path: Path, sources: list[Path], docs: dict, params: dict
         last = c["name"].split("::")[-1]
         return (0 if last == "new" else 1, last)
 
+    for tname in sorted(traits):
+        tr = traits[tname]
+        tr["methods"] = sorted(methods.get(tname, []), key=mkey)
+        model["traits"][tname] = tr
     for tname in sorted(types):
         t = types[tname]
         t["methods"] = sorted(methods.get(tname, []), key=mkey)
@@ -425,12 +449,28 @@ def build_package(mbti_path: Path, sources: list[Path], docs: dict, params: dict
 
 
 def render_package(pkg_slug: str, model: dict, docs: dict, params: dict) -> str:
+    docs = model.get("docs", docs)
+    params = model.get("params", params)
     alias = model["package"].split("/")[-1]
     out = [f'<section class="api-pkg" id="pkg-{pkg_slug}">']
     out.append("<header>")
     out.append(f'<h2><span class="mono">@{esc(alias)}</span></h2>')
     out.append(f'<div class="imp">import {{ "{esc(model["package"])}" }}</div>')
     out.append("</header>")
+
+    if model.get("traits"):
+        out.append('<div class="api-cat"><h3>Traits</h3></div>')
+        for tname, tr in model["traits"].items():
+            out.append(f'<section class="api-type" id="trait-{pkg_slug}-{slug(tname)}">')
+            out.append(
+                f'<div class="type-head"><h3>{esc(tname)}</h3><span class="kind">trait</span></div>'
+            )
+            out.append(f'<div class="sig">{sig_html(tr["first"].rstrip("{").strip())}</div>')
+            doc = docs.get(tname, "")
+            if doc:
+                out.append(f'<div class="doc">{md_to_html(doc)}</div>')
+            out.append(render_members(tr["body"]))
+            out.append("</section>")
 
     if model["types"]:
         out.append('<div class="api-cat"><h3>Types</h3></div>')
@@ -496,6 +536,8 @@ def render_sidebar(packages: list[tuple[str, dict]]) -> str:
         alias = model["package"].split("/")[-1]
         out.append('<div class="group">')
         out.append(f'<div class="pkg">@{esc(alias)}</div>')
+        for tname in model.get("traits", {}):
+            out.append(f'<a href="#trait-{pkg_slug}-{slug(tname)}">{esc(tname)}</a>')
         for tname in model["types"]:
             out.append(f'<a href="#type-{pkg_slug}-{slug(tname)}">{esc(tname)}</a>')
         for ename in model["errors"]:
@@ -654,54 +696,73 @@ def render(packages: list[tuple[str, dict]], docs: dict, params: dict) -> str:
 """
 
 
+def pkg_sources(pkg_dir: Path) -> list[Path]:
+    return sorted(
+        p for p in pkg_dir.glob("*.mbt")
+        if not p.name.endswith("_test.mbt") and not p.name.endswith("_wbtest.mbt")
+    )
+
+
 def main() -> None:
-    docs: dict = {}
-    params: dict = {}
-
-    root_sources = [
-        SRC / "date.mbt",
-        SRC / "period.mbt",
-        SRC / "text.mbt",
-        SRC / "python.mbt",
+    pkg_specs = [
+        ("moondate", SRC),
+        ("period", SRC / "period"),
+        ("fmt", SRC / "fmt"),
+        ("cal", SRC / "cal"),
+        ("scale", SRC / "scale"),
+        ("zone", SRC / "zone"),
+        ("tzdata", SRC / "tzdata"),
+        ("zoneinfo", SRC / "zoneinfo"),
+        ("cron", SRC / "cron"),
+        ("rrule", SRC / "rrule"),
+        ("interval", SRC / "interval"),
+        ("laws", SRC / "laws"),
     ]
-    root_mbti = SRC / "pkg.generated.mbti"
-    cron_sources = [SRC / "cron" / "cron.mbt"]
-    cron_mbti = SRC / "cron" / "pkg.generated.mbti"
-    zone_sources = [
-        SRC / "zone" / "zone.mbt",
-        SRC / "zone" / "rule.mbt",
-        SRC / "zone" / "tzif.mbt",
-        SRC / "zone" / "zdt.mbt",
-        SRC / "zone" / "edit.mbt",
-        SRC / "zone" / "arith.mbt",
-        SRC / "zone" / "transition.mbt",
-    ]
-    zone_mbti = SRC / "zone" / "pkg.generated.mbti"
-    tzdata_sources = [SRC / "tzdata" / "tzdata.mbt", SRC / "tzdata" / "data.mbt"]
-    tzdata_mbti = SRC / "tzdata" / "pkg.generated.mbti"
-    zoneinfo_sources = [SRC / "zoneinfo" / "zoneinfo.mbt"]
-    zoneinfo_mbti = SRC / "zoneinfo" / "pkg.generated.mbti"
-    cal_sources = [SRC / "cal" / "cal.mbt"]
-    cal_mbti = SRC / "cal" / "pkg.generated.mbti"
+    packages: list[tuple[str, dict]] = []
+    undocumented: list[str] = []
+    root_docs: dict = {}
+    root_params: dict = {}
+    for pkg_slug, pkg_dir in pkg_specs:
+        mbti = pkg_dir / "pkg.generated.mbti"
+        if not mbti.exists():
+            continue
+        pdocs: dict = {}
+        pparams: dict = {}
+        model = build_package(mbti, pkg_sources(pkg_dir), pdocs, pparams)
+        if pkg_slug == "moondate":
+            root_docs = dict(pdocs)
+            root_params = dict(pparams)
+        else:
+            # Inherit root docs for re-exported `pub using` values/constants.
+            for f in model["functions"]:
+                if not pdocs.get(f["name"]) and f["name"] in root_docs:
+                    pdocs[f["name"]] = root_docs[f["name"]]
+                    if f["name"] in root_params and f["name"] not in pparams:
+                        pparams[f["name"]] = root_params[f["name"]]
+            for c in model["constants"]:
+                if not pdocs.get(c["name"]) and c["name"] in root_docs:
+                    pdocs[c["name"]] = root_docs[c["name"]]
+        packages.append((pkg_slug, model))
+        for cat in ("traits", "types", "errors"):
+            for name, entry in model[cat].items():
+                if not pdocs.get(name):
+                    undocumented.append(f"{pkg_slug}:{name}")
+                for m in entry.get("methods", []):
+                    mn = m["name"]
+                    if not pdocs.get(mn) and mn.split("::")[-1] not in DERIVED:
+                        undocumented.append(f"{pkg_slug}:{mn}")
+        for f in model["functions"]:
+            if not pdocs.get(f["name"]):
+                undocumented.append(f"{pkg_slug}:{f['name']}")
+        for c in model["constants"]:
+            if not pdocs.get(c["name"]):
+                undocumented.append(f"{pkg_slug}:{c['name']}")
 
-    root_model = build_package(root_mbti, root_sources, docs, params)
-    cron_model = build_package(cron_mbti, cron_sources, docs, params)
-    zone_model = build_package(zone_mbti, zone_sources, docs, params)
-    tzdata_model = build_package(tzdata_mbti, tzdata_sources, docs, params)
-    zoneinfo_model = build_package(zoneinfo_mbti, zoneinfo_sources, docs, params)
-    cal_model = build_package(cal_mbti, cal_sources, docs, params)
-
-    packages = [
-        ("moondate", root_model),
-        ("cal", cal_model),
-        ("cron", cron_model),
-        ("zone", zone_model),
-        ("tzdata", tzdata_model),
-        ("zoneinfo", zoneinfo_model),
-    ]
-    html_out = render(packages, docs, params)
+    html_out = render(packages, {}, {})
     OUT.write_text(html_out, encoding="utf-8", newline="\n")
-    print(f"wrote {OUT.relative_to(ROOT)}")
+    print(f"wrote {OUT.relative_to(ROOT)} ({len(packages)} packages, {len(undocumented)} undocumented)")
+    if undocumented:
+        print("undocumented:", ", ".join(undocumented[:40]))
 
 
 if __name__ == "__main__":

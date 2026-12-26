@@ -1,0 +1,176 @@
+// Generated file, DON'T EDIT IT
+package "moonbitstack/moondate/interval"
+
+import {
+  "moonbitlang/core/debug",
+  "moonbitlang/core/json",
+  "moonbitstack/moondate",
+}
+
+// Values
+
+// Errors
+
+// Types and methods
+#derive(Compare, Eq, Hash, @debug.Debug, @json.FromJson, @json.ToJson)
+pub(all) enum Allen {
+  Precedes
+  Meets
+  Overlaps
+  FinishedBy
+  Contains
+  Starts
+  Equals
+  StartedBy
+  During
+  Finishes
+  OverlappedBy
+  MetBy
+  PrecededBy
+}
+pub fn Allen::compare(Self, Self) -> Int32
+pub fn Allen::converse(Self) -> Self
+pub fn Allen::equal(Self, Self) -> Bool
+pub fn Allen::from_json(@json.Json, @json.DecodeContext) -> Self raise @json.JsonDecodeError
+pub fn Allen::ge(Self, Self) -> Bool
+pub fn Allen::gt(Self, Self) -> Bool
+pub fn Allen::hash(Self) -> Int32
+pub fn Allen::hash_combine(Self, Hasher) -> Unit
+pub fn Allen::le(Self, Self) -> Bool
+pub fn Allen::lt(Self, Self) -> Bool
+pub fn Allen::not_equal(Self, Self) -> Bool
+pub fn Allen::output(Self, &Logger) -> Unit
+pub fn Allen::to_json(Self) -> @json.Json
+pub fn Allen::to_repr(Self) -> @debug.Repr
+pub fn Allen::to_string(Self) -> String
+pub impl Show for Allen
+
+#derive(Compare, Eq, Hash, @debug.Debug, @json.FromJson, @json.ToJson)
+pub(all) enum Bound {
+  Closed
+  Open
+}
+pub fn Bound::compare(Self, Self) -> Int32
+pub fn Bound::equal(Self, Self) -> Bool
+pub fn Bound::from_json(@json.Json, @json.DecodeContext) -> Self raise @json.JsonDecodeError
+pub fn Bound::ge(Self, Self) -> Bool
+pub fn Bound::gt(Self, Self) -> Bool
+pub fn Bound::hash(Self) -> Int32
+pub fn Bound::hash_combine(Self, Hasher) -> Unit
+pub fn Bound::le(Self, Self) -> Bool
+pub fn Bound::lt(Self, Self) -> Bool
+pub fn Bound::not_equal(Self, Self) -> Bool
+pub fn Bound::to_json(Self) -> @json.Json
+pub fn Bound::to_repr(Self) -> @debug.Repr
+
+type BusinessCalendar
+pub fn BusinessCalendar::add_business_days(Self, @moondate.Date, Int32) -> @moondate.Date
+pub fn BusinessCalendar::business_days_between(Self, @moondate.Date, @moondate.Date) -> Int32
+pub fn BusinessCalendar::is_business_day(Self, @moondate.Date) -> Bool
+pub fn BusinessCalendar::is_weekend(Self, @moondate.Date) -> Bool
+pub fn BusinessCalendar::mon_fri(holidays? : &HolidayCalendar) -> Self
+pub fn BusinessCalendar::networkdays(Self, @moondate.Date, @moondate.Date) -> Int32
+pub fn BusinessCalendar::new(weekend_mask? : Int32, holidays? : &HolidayCalendar) -> Self
+pub fn BusinessCalendar::next_business_day(Self, @moondate.Date) -> @moondate.Date
+pub fn BusinessCalendar::prev_business_day(Self, @moondate.Date) -> @moondate.Date
+pub fn BusinessCalendar::sun_thu(holidays? : &HolidayCalendar) -> Self
+
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
+pub(all) struct FixedHolidays {
+  holidays : Array[@moondate.Date]
+  makeup_workdays : Array[@moondate.Date]
+}
+pub fn FixedHolidays::equal(Self, Self) -> Bool
+pub fn FixedHolidays::from_json(@json.Json, @json.DecodeContext) -> Self raise @json.JsonDecodeError
+pub fn FixedHolidays::is_holiday(Self, @moondate.Date) -> Bool
+pub fn FixedHolidays::is_makeup_workday(Self, @moondate.Date) -> Bool
+pub fn FixedHolidays::new(holidays? : Array[@moondate.Date], makeup_workdays? : Array[@moondate.Date]) -> Self
+pub fn FixedHolidays::not_equal(Self, Self) -> Bool
+pub fn FixedHolidays::to_json(Self) -> @json.Json
+pub fn FixedHolidays::to_repr(Self) -> @debug.Repr
+pub impl HolidayCalendar for FixedHolidays
+
+#derive(Compare, Eq, Hash, @debug.Debug, @json.FromJson, @json.ToJson)
+pub(all) struct Interval {
+  start : @moondate.Instant
+  end : @moondate.Instant
+  start_bound : Bound
+  end_bound : Bound
+}
+pub fn Interval::adjacent(Self, Self) -> Bool
+pub fn Interval::allen(Self, Self) -> Allen
+pub fn Interval::closed(@moondate.Instant, @moondate.Instant) -> Self raise @moondate.Refused
+pub fn Interval::compare(Self, Self) -> Int32
+pub fn Interval::contains(Self, Self) -> Bool
+pub fn Interval::contains_instant(Self, @moondate.Instant) -> Bool
+pub fn Interval::difference(Self, Self) -> Array[Self]
+pub fn Interval::equal(Self, Self) -> Bool
+pub fn Interval::from_json(@json.Json, @json.DecodeContext) -> Self raise @json.JsonDecodeError
+pub fn Interval::gap(Self, Self) -> Self?
+pub fn Interval::ge(Self, Self) -> Bool
+pub fn Interval::gt(Self, Self) -> Bool
+pub fn Interval::half_open(@moondate.Instant, @moondate.Instant) -> Self raise @moondate.Refused
+pub fn Interval::hash(Self) -> Int32
+pub fn Interval::hash_combine(Self, Hasher) -> Unit
+pub fn Interval::hull(Self, Self) -> Self
+pub fn Interval::intersect(Self, Self) -> Self?
+pub fn Interval::is_empty(Self) -> Bool
+pub fn Interval::le(Self, Self) -> Bool
+pub fn Interval::lt(Self, Self) -> Bool
+pub fn Interval::meets(Self, Self) -> Bool
+pub fn Interval::new(@moondate.Instant, @moondate.Instant, start_bound? : Bound, end_bound? : Bound) -> Self raise @moondate.Refused
+pub fn Interval::not_equal(Self, Self) -> Bool
+pub fn Interval::output(Self, &Logger) -> Unit
+pub fn Interval::overlaps(Self, Self) -> Bool
+pub fn Interval::precedes(Self, Self) -> Bool
+pub fn Interval::span(Self) -> @moondate.Span raise @moondate.Refused
+pub fn Interval::to_json(Self) -> @json.Json
+pub fn Interval::to_repr(Self) -> @debug.Repr
+pub fn Interval::to_string(Self) -> String
+pub impl Show for Interval
+
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
+type IntervalSet
+pub fn IntervalSet::complement(Self, Interval) -> Self
+pub fn IntervalSet::contains(Self, @moondate.Instant) -> Bool
+pub fn IntervalSet::difference(Self, Self) -> Self
+pub fn IntervalSet::empty() -> Self
+pub fn IntervalSet::equal(Self, Self) -> Bool
+pub fn IntervalSet::from_json(@json.Json, @json.DecodeContext) -> Self raise @json.JsonDecodeError
+pub fn IntervalSet::insert(Self, Interval) -> Self
+pub fn IntervalSet::intersection(Self, Self) -> Self
+pub fn IntervalSet::intervals(Self) -> Array[Interval]
+pub fn IntervalSet::is_empty(Self) -> Bool
+pub fn IntervalSet::iter(Self) -> Iter[Interval]
+pub fn IntervalSet::length(Self) -> Int32
+pub fn IntervalSet::not_equal(Self, Self) -> Bool
+pub fn IntervalSet::of(Array[Interval]) -> Self
+pub fn IntervalSet::output(Self, &Logger) -> Unit
+pub fn IntervalSet::remove(Self, Interval) -> Self
+pub fn IntervalSet::single(Interval) -> Self
+pub fn IntervalSet::symmetric_difference(Self, Self) -> Self
+pub fn IntervalSet::to_json(Self) -> @json.Json
+pub fn IntervalSet::to_repr(Self) -> @debug.Repr
+pub fn IntervalSet::to_string(Self) -> String
+pub fn IntervalSet::total_span(Self) -> @moondate.Span raise @moondate.Refused
+pub fn IntervalSet::union(Self, Self) -> Self
+pub impl Show for IntervalSet
+
+#derive(Default, Eq, @debug.Debug)
+pub(all) struct NoHolidays {
+}
+pub fn NoHolidays::default() -> Self
+pub fn NoHolidays::equal(Self, Self) -> Bool
+pub fn NoHolidays::is_holiday(Self, @moondate.Date) -> Bool
+pub fn NoHolidays::is_makeup_workday(Self, @moondate.Date) -> Bool
+pub fn NoHolidays::not_equal(Self, Self) -> Bool
+pub fn NoHolidays::to_repr(Self) -> @debug.Repr
+pub impl HolidayCalendar for NoHolidays
+
+// Type aliases
+
+// Traits
+pub(open) trait HolidayCalendar {
+  fn is_holiday(Self, @moondate.Date) -> Bool
+  fn is_makeup_workday(Self, @moondate.Date) -> Bool
+}

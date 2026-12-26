@@ -3,6 +3,7 @@ package "moonbitstack/moondate/cal"
 
 import {
   "moonbitlang/core/debug",
+  "moonbitlang/core/json",
   "moonbitstack/moondate",
 }
 
@@ -18,7 +19,7 @@ pub fn to_iso(CalDate) -> @moondate.Date raise @moondate.Refused
 // Errors
 
 // Types and methods
-#derive(Eq, @debug.Debug)
+#derive(Compare, Eq, Hash, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct CalDate {
   calendar : Calendar
   era : String
@@ -26,32 +27,73 @@ pub(all) struct CalDate {
   month : Int32
   day : Int32
 }
+pub fn CalDate::compare(Self, Self) -> Int32
 pub fn CalDate::equal(Self, Self) -> Bool
 pub fn CalDate::format(Self) -> String
+pub fn CalDate::format_month_code(Self) -> String
+pub fn CalDate::from_json(@json.Json, @json.DecodeContext) -> Self raise @json.JsonDecodeError
+pub fn CalDate::from_month_code(Calendar, String, Int32, StringView, Int32) -> Self raise @moondate.Refused
+pub fn CalDate::ge(Self, Self) -> Bool
+pub fn CalDate::gt(Self, Self) -> Bool
+pub fn CalDate::hash(Self) -> Int32
+pub fn CalDate::hash_combine(Self, Hasher) -> Unit
+pub fn CalDate::is_leap_month(Self) -> Bool
+pub fn CalDate::le(Self, Self) -> Bool
+pub fn CalDate::lt(Self, Self) -> Bool
+pub fn CalDate::month_code(Self) -> String
 pub fn CalDate::not_equal(Self, Self) -> Bool
 pub fn CalDate::output(Self, &Logger) -> Unit
 pub fn CalDate::to_iso(Self) -> @moondate.Date raise @moondate.Refused
+pub fn CalDate::to_json(Self) -> @json.Json
 pub fn CalDate::to_repr(Self) -> @debug.Repr
 pub fn CalDate::to_string(Self) -> String
 pub impl Show for CalDate
 
-#derive(Eq, @debug.Debug)
+#derive(Compare, Eq, Hash, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) enum Calendar {
   Iso8601
   Gregory
   Japanese
   Buddhist
   Roc
+  Chinese
+  Dangi
+  IslamicCivil
+  IslamicUmmAlQura
+  Hebrew
+  Persian
+  Indian
+  Coptic
+  Ethiopic
+  Ethioaa
 }
+pub fn Calendar::calendar_id(Self) -> String
+pub fn Calendar::compare(Self, Self) -> Int32
 pub fn Calendar::equal(Self, Self) -> Bool
+pub fn Calendar::from_iso_date(Self, @moondate.Date) -> CalDate
+pub fn Calendar::from_json(@json.Json, @json.DecodeContext) -> Self raise @json.JsonDecodeError
+pub fn Calendar::ge(Self, Self) -> Bool
+pub fn Calendar::gt(Self, Self) -> Bool
+pub fn Calendar::hash(Self) -> Int32
+pub fn Calendar::hash_combine(Self, Hasher) -> Unit
 pub fn Calendar::id(Self) -> String
+pub fn Calendar::le(Self, Self) -> Bool
+pub fn Calendar::lt(Self, Self) -> Bool
 pub fn Calendar::not_equal(Self, Self) -> Bool
 pub fn Calendar::output(Self, &Logger) -> Unit
 pub fn Calendar::parse(StringView) -> Self raise @moondate.Refused
+pub fn Calendar::to_iso_date(Self, CalDate) -> @moondate.Date raise @moondate.Refused
+pub fn Calendar::to_json(Self) -> @json.Json
 pub fn Calendar::to_repr(Self) -> @debug.Repr
 pub fn Calendar::to_string(Self) -> String
 pub impl Show for Calendar
+pub impl CalendarSystem for Calendar
 
 // Type aliases
 
 // Traits
+pub(open) trait CalendarSystem {
+  fn calendar_id(Self) -> String
+  fn from_iso_date(Self, @moondate.Date) -> CalDate
+  fn to_iso_date(Self, CalDate) -> @moondate.Date raise @moondate.Refused
+}

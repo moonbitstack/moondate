@@ -2,6 +2,7 @@
 package "moonbitstack/moondate/tzdata"
 
 import {
+  "moonbitlang/core/debug",
   "moonbitstack/moondate",
   "moonbitstack/moondate/zone",
 }
@@ -17,6 +18,8 @@ pub fn parse(StringView, fold? : @zone.Fold) -> @moondate.Moment raise Refused
 
 pub let release : String
 
+pub let source : EmbeddedTzSource
+
 pub let source_digest : String
 
 pub fn zones() -> Array[String]
@@ -31,6 +34,17 @@ pub fn Refused::to_string(Self) -> String
 pub impl Show for Refused
 
 // Types and methods
+#derive(Default, Eq, @debug.Debug)
+pub(all) struct EmbeddedTzSource {
+}
+pub fn EmbeddedTzSource::default() -> Self
+pub fn EmbeddedTzSource::equal(Self, Self) -> Bool
+pub fn EmbeddedTzSource::find_zone(Self, StringView) -> @zone.Tz?
+pub fn EmbeddedTzSource::list_zones(Self) -> Array[String]
+pub fn EmbeddedTzSource::load_zone(Self, StringView) -> @zone.Tz raise @zone.Refused
+pub fn EmbeddedTzSource::not_equal(Self, Self) -> Bool
+pub fn EmbeddedTzSource::to_repr(Self) -> @debug.Repr
+pub impl @zone.TzSource for EmbeddedTzSource
 
 // Type aliases
 

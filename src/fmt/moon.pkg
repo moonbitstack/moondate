@@ -1,0 +1,7 @@
+// Five-ecosystem formatting and parsing: RFC 3339, RFC 9557 IXDTF wired to
+// `@cal.Calendar`, HTTP IMF-fixdate & ASN.1, `%` strftime/strptime with locale
+// name tables, Go reference-time CompiledLayout, and UTS #35 LDML CompiledPattern.
+import {
+  "moonbitstack/moondate",
+  "moonbitstack/moondate/cal",
+}

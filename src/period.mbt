@@ -2,139 +2,6 @@
 // SPDX-License-Identifier: Apache-2.0
 
 ///|
-/// A unit of time, from a year down to a nanosecond.
-///
-/// The first four have no fixed length — a month is not a number of days and a
-/// day is not a number of hours wherever the clocks change — so they are the
-/// units a [`Period`] is counted in rather than a [`Span`]. The rest are exact,
-/// and are what a span's nanoseconds are read back as.
-#derive(Eq, Debug)
-pub(all) enum TimeUnit {
-  Years
-  Months
-  Weeks
-  Days
-  Hours
-  Minutes
-  Seconds
-  Millis
-  Micros
-  Nanos
-}
-
-///|
-pub extend TimeUnit with Debug::{to_repr}
-
-///|
-pub extend TimeUnit with Eq::{not_equal, equal}
-
-///|
-/// How many nanoseconds the exact units hold. `None` for the four that have no
-/// fixed length.
-pub fn TimeUnit::nanos(self : TimeUnit) -> Int64? {
-  match self {
-    Hours => Some(3_600_000_000_000L)
-    Minutes => Some(60_000_000_000L)
-    Seconds => Some(1_000_000_000L)
-    Millis => Some(1_000_000L)
-    Micros => Some(1_000L)
-    Nanos => Some(1L)
-    _ => None
-  }
-}
-
-///|
-/// Whether the unit has a fixed length: everything below a day.
-pub fn TimeUnit::is_exact(self : TimeUnit) -> Bool {
-  match self {
-    Years | Months | Weeks | Days => false
-    _ => true
-  }
-}
-
-///|
-/// Which way a value that falls between two others is moved.
-///
-/// `Trunc` is towards zero, `Expand` away from it, which is what a negative
-/// value needs to be rounded "up" the way `Ceil` rounds a positive one. The
-/// `Half` forms differ only in what they do with an exact half, and `HalfEven`
-/// is the banker's rounding that keeps a long sum from drifting.
-#derive(Eq, Debug)
-pub(all) enum Rounding {
-  Ceil
-  Floor
-  Expand
-  Trunc
-  HalfCeil
-  HalfFloor
-  HalfExpand
-  HalfTrunc
-  HalfEven
-}
-
-///|
-pub extend Rounding with Debug::{to_repr}
-
-///|
-pub extend Rounding with Eq::{not_equal, equal}
-
-///|
-/// `value` moved to the nearest multiple of `increment`.
-///
-/// The remainder is taken towards zero, so the sign is the value's own and the
-/// direction words mean what they say for either sign: `Ceil` is towards
-/// positive infinity, `Expand` away from zero.
-pub fn round_increment(
-  value : Int64,
-  increment : Int64,
-  rounding : Rounding,
-) -> Int64 {
-  if increment <= 1L {
-    return value
-  }
-  let rest = value % increment
-  if rest == 0L {
-    return value
-  }
-  let down = value - rest
-  let up = if value > 0L { down + increment } else { down - increment }
-  // The two candidates, named by which way they move: `near` is the one the
-  // mode's default reaches for, `far` the other.
-  let twice = (if rest < 0L { -rest } else { rest }) * 2L
-  match rounding {
-    Ceil => if value > 0L { up } else { down }
-    Floor => if value > 0L { down } else { up }
-    // Away from zero is the same direction on both sides of it.
-    Expand => up
-    Trunc => down
-    HalfCeil =>
-      if twice > increment || (twice == increment && value > 0L) {
-        up
-      } else {
-        down
-      }
-    HalfFloor =>
-      if twice > increment || (twice == increment && value < 0L) {
-        up
-      } else {
-        down
-      }
-    HalfExpand => if twice >= increment { up } else { down }
-    HalfTrunc => if twice > increment { up } else { down }
-    HalfEven =>
-      if twice > increment {
-        up
-      } else if twice < increment {
-        down
-      } else if down / increment % 2L == 0L {
-        down
-      } else {
-        up
-      }
-  }
-}
-
-///|
 /// A length of time written in calendar units as well as clock units.
 ///
 /// [`Span`] is a number of nanoseconds: an hour is sixty minutes and nothing
@@ -147,7 +14,7 @@ pub fn round_increment(
 /// The fields are not normalized against each other: `Period::new(months=25)` is
 /// twenty-five months and not two years and a month, because that is what was
 /// asked for and what a round trip has to give back.
-#derive(Eq, Debug)
+#derive(Eq, Hash, Debug, ToJson, FromJson)
 pub(all) struct Period {
   years : Int64
   months : Int64
@@ -164,6 +31,30 @@ pub extend Period with Debug::{to_repr}
 
 ///|
 pub extend Period with Eq::{not_equal, equal}
+
+///|
+pub extend Period with Hash::{hash, hash_combine}
+
+///|
+pub extend Period with ToJson::{to_json}
+
+///|
+pub extend Period with FromJson::{from_json}
+
+///|
+pub impl Add for Period with fn add(self, other) {
+  self.add(other)
+}
+
+///|
+pub impl Sub for Period with fn sub(self, other) {
+  self.add(other.neg())
+}
+
+///|
+pub impl Neg for Period with fn neg(self) {
+  self.neg()
+}
 
 ///|
 /// A period of each named field.
@@ -406,8 +297,6 @@ pub fn Period::to_string(self : Period) -> String {
       out.write_string(letter)
     }
   }
-  // The nanoseconds a `Span` holds are one number, so the fraction may be longer
-  // than a second and is carried into the seconds before it is written.
   let carried = self.nanos / 1_000_000_000L
   let seconds = self.seconds + carried
   let nanos = self.nanos - carried * 1_000_000_000L
@@ -440,4 +329,51 @@ pub fn Period::to_string(self : Period) -> String {
     }
   }
   out.to_string()
+}
+
+///|
+/// A period added to a date.
+///
+/// The months are added first and clamp to a day the month has under `Constrain`
+/// (or raise `Refused::Range` under `Reject`), then the days,
+/// and the clock part is carried as whole days — truncating, so twelve hours move
+/// no date and thirty-six move it by one — because a date has no time of day to
+/// keep the remainder in. A period whose fields do not all run the same way is
+/// refused: a calendar cannot add one that goes forward and back at once, since
+/// the answer would depend on the order the fields were taken in.
+///
+///     let date = @moondate.Date::new(2024, 1, 31)
+///     assert_eq(date.add(@moondate.Period::parse("P1M")).to_string(), "2024-02-29")
+///     assert_eq(date.add(@moondate.Period::parse("PT36H")).to_string(), "2024-02-01")
+pub fn Date::add(
+  self : Date,
+  period : Period,
+  overflow~ : Overflow = Constrain,
+) -> Date raise Refused {
+  checked(period)
+  if period.has_mixed_sign() {
+    raise Malformed("the fields of the period do not run the same way")
+  }
+  let (carried, _) = truncated(landing_of_clock(period))
+  shifted(
+    self,
+    period.years * 12L + period.months,
+    period.weeks * 7L + period.days + carried,
+    overflow~,
+  )
+}
+
+///|
+/// A period taken away from a date.
+///
+/// The subtraction is the addition of every field negated, which is not the same
+/// as taking away the number of days the period happens to be: a month back from
+/// the thirty-first of March is the twenty-ninth of February, and thirty-one days
+/// back is the twenty-ninth of February only in a leap year.
+pub fn Date::subtract(
+  self : Date,
+  period : Period,
+  overflow~ : Overflow = Constrain,
+) -> Date raise Refused {
+  self.add(period.neg(), overflow~)
 }

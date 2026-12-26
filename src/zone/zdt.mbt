@@ -27,6 +27,7 @@
 /// `Ambiguous` or `Skipped` is answered by [`Fold`]; under `Reject` it raises
 /// rather than guessing. A field that is out of range is refused as
 /// [`Refused::BadDate`], the calendar and the clock's own refusal carried here.
+#derive(Debug, ToJson, FromJson)
 pub(all) struct ZonedDateTime {
   /// Seconds since 1970-01-01T00:00:00Z, the point on the line.
   epoch : Int64
@@ -35,6 +36,41 @@ pub(all) struct ZonedDateTime {
   /// The zone the instant is carried in.
   tz : Tz
 }
+
+///|
+pub extend ZonedDateTime with Debug::{to_repr}
+
+///|
+pub extend ZonedDateTime with ToJson::{to_json}
+
+///|
+pub extend ZonedDateTime with FromJson::{from_json}
+
+///|
+pub impl Eq for ZonedDateTime with fn equal(self, other) {
+  self.equals(other)
+}
+
+///|
+pub extend ZonedDateTime with Eq::{equal, not_equal}
+
+///|
+pub impl Compare for ZonedDateTime with fn compare(self, other) {
+  self.compare(other)
+}
+
+///|
+pub extend ZonedDateTime with Compare::{lt, le, ge, gt}
+
+///|
+pub impl Hash for ZonedDateTime with fn hash_combine(self, hasher) {
+  hasher.combine_int64(self.epoch)
+  hasher.combine_int(self.nano)
+  hasher.combine_string(self.zone_name())
+}
+
+///|
+pub extend ZonedDateTime with Hash::{hash, hash_combine}
 
 ///|
 /// The zone the instant is carried in.
@@ -58,6 +94,12 @@ pub fn ZonedDateTime::epoch(self : ZonedDateTime) -> Int64 {
 /// The nanoseconds of the instant, 0 to 999_999_999.
 pub fn ZonedDateTime::nanos(self : ZonedDateTime) -> Int32 {
   self.nano
+}
+
+///|
+/// Extract the underlying physical `@moondate.Instant`.
+pub fn ZonedDateTime::to_instant(self : ZonedDateTime) -> @moondate.Instant {
+  @moondate.Instant::from_unix(self.epoch, nanos=self.nano)
 }
 
 ///|
@@ -148,6 +190,22 @@ pub fn ZonedDateTime::second(self : ZonedDateTime) -> Int32 {
 }
 
 ///|
+/// The era the calendar names this year in: `None`, because this calendar has
+/// none. [`@moondate.Date::era`](moonbitstack/moondate) says why.
+pub fn ZonedDateTime::era(self : ZonedDateTime) -> String? {
+  let _ = self
+  None
+}
+
+///|
+/// The year counted inside the era: `None`, for the reason
+/// [`@moondate.Date::era`](moonbitstack/moondate) gives.
+pub fn ZonedDateTime::era_year(self : ZonedDateTime) -> Int32? {
+  let _ = self
+  None
+}
+
+///|
 /// An instant in a zone, the direction that needs no policy.
 ///
 /// An instant is one instant, and the zone only says what the clocks read at it.
@@ -159,6 +217,15 @@ pub fn ZonedDateTime::from_unix(
   zone~ : Tz,
 ) -> ZonedDateTime {
   { epoch, nano, tz: zone, }
+}
+
+///|
+/// Build a `ZonedDateTime` from a physical `@moondate.Instant` and a zone.
+pub fn ZonedDateTime::from_instant(
+  instant : @moondate.Instant,
+  zone~ : Tz,
+) -> ZonedDateTime {
+  { epoch: instant.epoch(), nano: instant.subsec_nanos(), tz: zone, }
 }
 
 ///|
@@ -290,7 +357,6 @@ pub fn ZonedDateTime::isoformat(
 }
 
 ///|
-/// Ten to the power `n`, for the digits of a second.
 fn ten_to(n : Int32) -> Int64 {
   let mut out = 1L
   for _ in 0..<n {
@@ -314,241 +380,11 @@ pub impl Show for ZonedDateTime with fn output(self, logger) {
 pub extend ZonedDateTime with Show::{output}
 
 ///|
-/// The date and time the zone reads at an instant, in whole seconds.
-///
-/// The instant is split into the seconds it holds and the nanoseconds left over,
-/// so a zone whose offset is not a whole second puts the clocks where the instant
-/// says and not where the seconds alone would: the nanoseconds come back with the
-/// reading, which is what keeps [`of`] and [`from_unix`] inverse.
 fn parts_at(
   epoch : Int64,
   nano : Int32,
   tz : Tz,
 ) -> (@moondate.Date, @moondate.Time) {
-  // The reading at an instant is what the zone writes for it, and the date and
-  // time are the two halves of that moment.
   let m = tz.moment(epoch, nano~)
   (m.date().unwrap(), m.time())
-}
-
-// -- the fields, kept the way Temporal keeps them -----------------------------
-//
-// A field edit moves one part of the reading and keeps the rest. The question it
-// raises is which instant the new reading names, and that is what [`OffsetPolicy`]
-// answers with [`Fold`]. The default is Temporal's default: the offset that was
-// in force is kept when it still is at the new reading, and when it is not, the
-// zone's rules decide.
-
-///|
-/// How a field edit keeps the offset that was in force before the edit.
-///
-/// `Prefer` is the default: the instant the old offset named is kept when that
-/// offset is still the one the zone has at the new reading, and when it is not,
-/// [`Fold`] decides. `Ignore` goes straight to the zone's rules. `Use` keeps the
-/// old offset whatever the zone says, so a change that fell in between moves the
-/// reading — the instant does not move, but the date and time and the offset in
-/// force do. `Reject` is the offset that refuses: a reading the old offset no
-/// longer covers is an error, even when the zone would have answered it, which is
-/// the one case the disambiguation is not the one to decide.
-#derive(Eq, Debug)
-pub(all) enum OffsetPolicy {
-  Prefer
-  Ignore
-  Use
-  Reject
-}
-
-///|
-pub extend OffsetPolicy with Debug::{to_repr}
-
-///|
-pub extend OffsetPolicy with Eq::{not_equal, equal}
-
-///|
-/// The instant a wall clock names under an offset policy and a disambiguation.
-///
-/// The candidates are the instant the old offset names and the instant or
-/// instants the zone names, and the policy says which is the answer. The
-/// disambiguation is consulted only when the zone's rules are the ones deciding,
-/// which is the case `Prefer`, `Ignore` and `Reject` all fall into.
-fn place(
-  date : @moondate.Date,
-  time : @moondate.Time,
-  tz : Tz,
-  old_offset : Int32?,
-  offset~ : OffsetPolicy = Prefer,
-  fold~ : Fold = Compatible,
-) -> Int64 raise Refused {
-  let wall = date.days().to_int64() * 86400L + time.nanos() / 1_000_000_000L
-  match (offset, old_offset) {
-    (Use, Some(old)) => wall - old.to_int64()
-    (Ignore, _) => tz.epoch(date, time, fold~)
-    (Prefer | Reject, Some(old)) => {
-      let candidate = wall - old.to_int64()
-      if tz.offset(candidate) == old {
-        candidate
-      } else if offset == Reject {
-        raise Missing(text="the offset is no longer in force at this reading")
-      } else {
-        tz.epoch(date, time, fold~)
-      }
-    }
-    _ => tz.epoch(date, time, fold~)
-  }
-}
-
-///|
-/// The instant with the year changed, the rest of the reading kept.
-pub fn ZonedDateTime::with_year(
-  self : ZonedDateTime,
-  year : Int32,
-  offset~ : OffsetPolicy = Prefer,
-  fold~ : Fold = Compatible,
-) -> ZonedDateTime raise Refused {
-  let d = self.date()
-  let date = @moondate.Date::new(year, d.month, d.day) catch {
-    e => raise BadDate(e)
-  }
-  let t = self.time()
-  let epoch = place(date, t, self.tz, Some(self.offset()), offset~, fold~)
-  { epoch, nano: self.nano, tz: self.tz, }
-}
-
-///|
-/// The instant with the month changed, the rest of the reading kept. A month that
-/// leaves no such day — the thirty-first into February — is refused as
-/// [`Refused::BadDate`].
-pub fn ZonedDateTime::with_month(
-  self : ZonedDateTime,
-  month : Int32,
-  offset~ : OffsetPolicy = Prefer,
-  fold~ : Fold = Compatible,
-) -> ZonedDateTime raise Refused {
-  let d = self.date()
-  let date = @moondate.Date::new(d.year, month, d.day) catch {
-    e => raise BadDate(e)
-  }
-  let t = self.time()
-  let epoch = place(date, t, self.tz, Some(self.offset()), offset~, fold~)
-  { epoch, nano: self.nano, tz: self.tz, }
-}
-
-///|
-/// The instant with the day changed, the rest of the reading kept. A day the
-/// month does not have is refused as [`Refused::BadDate`].
-pub fn ZonedDateTime::with_day(
-  self : ZonedDateTime,
-  day : Int32,
-  offset~ : OffsetPolicy = Prefer,
-  fold~ : Fold = Compatible,
-) -> ZonedDateTime raise Refused {
-  let d = self.date()
-  let date = @moondate.Date::new(d.year, d.month, day) catch {
-    e => raise BadDate(e)
-  }
-  let t = self.time()
-  let epoch = place(date, t, self.tz, Some(self.offset()), offset~, fold~)
-  { epoch, nano: self.nano, tz: self.tz, }
-}
-
-///|
-/// The instant with the hour changed, the rest of the reading kept.
-pub fn ZonedDateTime::with_hour(
-  self : ZonedDateTime,
-  hour : Int32,
-  offset~ : OffsetPolicy = Prefer,
-  fold~ : Fold = Compatible,
-) -> ZonedDateTime raise Refused {
-  let (d, t) = parts_at(self.epoch, self.nano, self.tz)
-  let time = t.replace(hour~) catch { e => raise BadDate(e) }
-  let epoch = place(d, time, self.tz, Some(self.offset()), offset~, fold~)
-  { epoch, nano: self.nano, tz: self.tz, }
-}
-
-///|
-/// The instant with the minute changed, the rest of the reading kept.
-pub fn ZonedDateTime::with_minute(
-  self : ZonedDateTime,
-  minute : Int32,
-  offset~ : OffsetPolicy = Prefer,
-  fold~ : Fold = Compatible,
-) -> ZonedDateTime raise Refused {
-  let (d, t) = parts_at(self.epoch, self.nano, self.tz)
-  let time = t.replace(minute~) catch { e => raise BadDate(e) }
-  let epoch = place(d, time, self.tz, Some(self.offset()), offset~, fold~)
-  { epoch, nano: self.nano, tz: self.tz, }
-}
-
-///|
-/// The instant with the second changed, the rest of the reading kept.
-pub fn ZonedDateTime::with_second(
-  self : ZonedDateTime,
-  second : Int32,
-  offset~ : OffsetPolicy = Prefer,
-  fold~ : Fold = Compatible,
-) -> ZonedDateTime raise Refused {
-  let (d, t) = parts_at(self.epoch, self.nano, self.tz)
-  let time = t.replace(second~) catch { e => raise BadDate(e) }
-  let epoch = place(d, time, self.tz, Some(self.offset()), offset~, fold~)
-  { epoch, nano: self.nano, tz: self.tz, }
-}
-
-///|
-/// The instant with the nanoseconds changed, the rest of the reading kept.
-///
-/// The offset is in seconds, so the seconds the instant names are not moved: only
-/// the fraction is replaced, and the reading is read back from the zone.
-pub fn ZonedDateTime::with_nanos(
-  self : ZonedDateTime,
-  nanos : Int32,
-) -> ZonedDateTime {
-  { epoch: self.epoch, nano: nanos, tz: self.tz, }
-}
-
-// -- the instant, moved the way an instant is moved ---------------------------
-
-///|
-/// The instant `span` later, in the same zone.
-///
-/// The span is added to the point on the line, not to the reading: a day added
-/// here is the instant a day later, and if a change falls in between, the reading
-/// moves across it. That is what a duration means for an instant, and the one
-/// thing that keeps a span added the same however it is split.
-pub fn ZonedDateTime::plus(
-  self : ZonedDateTime,
-  span : @moondate.Span,
-) -> ZonedDateTime {
-  let total = self.epoch * 1_000_000_000L + self.nano.to_int64() + span.nanos
-  let epoch = total / 1_000_000_000L
-  let nano = (total % 1_000_000_000L).to_int()
-  { epoch, nano, tz: self.tz, }
-}
-
-///|
-/// The instant `days` later, in the same zone.
-pub fn ZonedDateTime::plus_days(
-  self : ZonedDateTime,
-  days : Int64,
-) -> ZonedDateTime {
-  self.plus(@moondate.Span::of(@moondate.day, days))
-}
-
-///|
-/// The instant `months` later, in the same zone.
-///
-/// A month is a calendar step, so the reading is moved rather than the instant:
-/// the same day of the month, clamped to one that exists, is read in the month
-/// `months` later, and the offset that was in force is kept if it still is.
-/// Across a change the result is not the old instant plus a fixed number of days,
-/// because that is not what a month is.
-pub fn ZonedDateTime::plus_months(
-  self : ZonedDateTime,
-  months : Int64,
-  offset~ : OffsetPolicy = Prefer,
-  fold~ : Fold = Compatible,
-) -> ZonedDateTime raise Refused {
-  let d = self.date().plus_months(months.to_int())
-  let t = self.time()
-  let epoch = place(d, t, self.tz, Some(self.offset()), offset~, fold~)
-  { epoch, nano: self.nano, tz: self.tz, }
 }

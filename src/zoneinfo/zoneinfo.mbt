@@ -46,9 +46,169 @@ pub extend Refused with Show::{to_string, output}
 pub extend Refused with Eq::{not_equal, equal}
 
 ///|
-/// The earliest instant an `Int64` holds, used for the reading a rule is in force
-/// from.
 let beginning : Int64 = -9223372036854775808L
+
+///|
+/// A dependency-injected TZif & `TZ` rule loader implementing [`@zone.TzSource`].
+///
+/// Supplying `read_bytes` and `get_env` closures decouples TZif directory and
+/// `TZ` resolution from the host operating system, enabling pure in-memory or
+/// virtual-filesystem time-zone loading on Wasm and JS targets.
+pub(all) struct Loader {
+  read_bytes : (String) -> Bytes raise Refused
+  get_env : (String) -> String?
+  default_dir : String
+}
+
+///|
+/// Build a closure-injected `Loader` with no implicit host OS access.
+pub fn Loader::new(
+  read_bytes~ : (String) -> Bytes raise Refused,
+  get_env~ : (String) -> String? = _ => None,
+  default_dir~ : String = "/usr/share/zoneinfo",
+) -> Loader {
+  { read_bytes, get_env, default_dir, }
+}
+
+///|
+/// The directory this loader resolves zone names under (`TZDIR` or `default_dir`).
+pub fn Loader::directory(self : Loader) -> String {
+  match (self.get_env)("TZDIR") {
+    Some(dir) if dir != "" => dir
+    _ => self.default_dir
+  }
+}
+
+///|
+/// Read a TZif file at `path` through the injected byte reader.
+pub fn Loader::open(
+  self : Loader,
+  path : StringView,
+  name~ : String = "",
+) -> @zone.Tz raise Refused {
+  let file = path.to_owned()
+  let bytes = (self.read_bytes)(file)
+  let filed_as = if name == "" { file } else { name }
+  @zone.Tz::parse(bytes, name=filed_as) catch {
+    e => raise BadZone(e)
+  }
+}
+
+///|
+/// Read the zone named `name` from [`Loader::directory`].
+pub fn Loader::named(
+  self : Loader,
+  name : StringView,
+) -> @zone.Tz raise Refused {
+  let wanted = name.to_owned()
+  self.open(self.directory() + "/" + wanted, name=wanted)
+}
+
+///|
+/// Resolve the system zone using `TZ` from the injected environment reader,
+/// falling back to `/etc/localtime`, and raising `Unset` if neither exists.
+pub fn Loader::system(self : Loader) -> @zone.Tz raise Refused {
+  match (self.get_env)("TZ") {
+    Some(text) => self.from_text(text)
+    None =>
+      self.open("/etc/localtime") catch {
+        Missing(_) => raise Unset
+        e => raise e
+      }
+  }
+}
+
+///|
+fn Loader::from_text(self : Loader, text : String) -> @zone.Tz raise Refused {
+  let written = if text.length() > 0 && text[0].unsafe_to_char() == ':' {
+    text[1:].to_owned()
+  } else {
+    text
+  }
+  if written == "" {
+    return from_rule("UTC0", "UTC")
+  }
+  if written[0].unsafe_to_char() == '/' {
+    return self.open(written)
+  }
+  let from_file : @zone.Tz? = Some(self.named(written)) catch {
+    Missing(_) | Unreadable(_) => None
+    e => raise e
+  }
+  match from_file {
+    Some(tz) => tz
+    None => from_rule(written, written)
+  }
+}
+
+///|
+pub impl @zone.TzSource for Loader with fn load_zone(self, name) {
+  let wanted = name.to_owned()
+  self.named(wanted) catch {
+    Missing(_) => raise @zone.Unknown(name=wanted)
+    Unreadable(path~, said~) =>
+      raise @zone.Malformed(kind="unreadable " + path + ": " + said, at=0)
+    BadZone(e) => raise e
+    Unset => raise @zone.Unknown(name=wanted)
+  }
+}
+
+///|
+pub impl @zone.TzSource for Loader with fn find_zone(self, name) {
+  Some(self.load_zone(name)) catch {
+    _ => None
+  }
+}
+
+///|
+pub impl @zone.TzSource for Loader with fn list_zones(_self) {
+  []
+}
+
+///|
+pub extend Loader with @zone.TzSource::{load_zone, find_zone, list_zones}
+
+///|
+/// `@zone.TzSource` implementation backed by the host machine's zoneinfo
+/// directory (`/usr/share/zoneinfo` or `TZDIR`).
+#derive(Default, Eq, Debug)
+pub(all) struct SystemTzSource {}
+
+///|
+pub extend SystemTzSource with Debug::{to_repr}
+
+///|
+pub extend SystemTzSource with Eq::{not_equal, equal}
+
+///|
+pub extend SystemTzSource with Default::{default}
+
+///|
+/// Singleton [`SystemTzSource`] handle for passing to generic `&@zone.TzSource`
+/// consumers.
+pub let source : SystemTzSource = SystemTzSource::{ }
+
+///|
+pub impl @zone.TzSource for SystemTzSource with fn load_zone(_self, name) {
+  host_loader().load_zone(name)
+}
+
+///|
+pub impl @zone.TzSource for SystemTzSource with fn find_zone(_self, name) {
+  host_loader().find_zone(name)
+}
+
+///|
+pub impl @zone.TzSource for SystemTzSource with fn list_zones(_self) {
+  []
+}
+
+///|
+pub extend SystemTzSource with @zone.TzSource::{
+  load_zone,
+  find_zone,
+  list_zones,
+}
 
 ///|
 /// The directory the zones are filed in.
@@ -58,10 +218,7 @@ let beginning : Int64 = -9223372036854775808L
 /// machine that keeps them elsewhere — a container with a copy in the image, a
 /// program that carries its own — says so with `TZDIR`.
 pub fn directory() -> String {
-  match @env.get_env_var("TZDIR") {
-    Some(dir) if dir != "" => dir
-    _ => "/usr/share/zoneinfo"
-  }
+  host_loader().directory()
 }
 
 ///|
@@ -74,25 +231,14 @@ pub fn directory() -> String {
 /// by default: a TZif file carries no name of its own, so the only name there is
 /// is the one it was found by. [`named`] passes the zone's name instead.
 pub fn open(path : StringView, name~ : String = "") -> @zone.Tz raise Refused {
-  let file = path.to_owned()
-  if !@fs.path_exists(file) {
-    raise Missing(path=file)
-  }
-  let bytes = @fs.read_file_to_bytes(file) catch {
-    @fs.IOError(said) => raise Unreadable(path=file, said~)
-  }
-  let filed_as = if name == "" { file } else { name }
-  @zone.Tz::parse(bytes, name=filed_as) catch {
-    e => raise BadZone(e)
-  }
+  host_loader().open(path, name~)
 }
 
 ///|
 /// The zone filed under `name` in [`directory`], which is what a zone name means
 /// to the system: `Asia/Shanghai`, `America/New_York`, `Etc/UTC`.
 pub fn named(name : StringView) -> @zone.Tz raise Refused {
-  let wanted = name.to_owned()
-  open(directory() + "/" + wanted, name=wanted)
+  host_loader().named(name)
 }
 
 ///|
@@ -115,53 +261,12 @@ pub fn named(name : StringView) -> @zone.Tz raise Refused {
 /// program silently writes timestamps eight hours out; a caller that wants UTC can
 /// say so, and a machine whose `TZ` is empty has said it.
 pub fn system() -> @zone.Tz raise Refused {
-  match @env.get_env_var("TZ") {
-    Some(text) => from_text(text)
-    None =>
-      open("/etc/localtime") catch {
-        Missing(_) => raise Unset
-        e => raise e
-      }
-  }
+  host_loader().system()
 }
 
 ///|
-/// The zone a `TZ` value names.
-fn from_text(text : String) -> @zone.Tz raise Refused {
-  // A leading colon is glibc's marker that the rest is a file name; it says
-  // nothing about what follows, so it is dropped either way.
-  let written = if text.length() > 0 && text[0].unsafe_to_char() == ':' {
-    text[1:].to_owned()
-  } else {
-    text
-  }
-  if written == "" {
-    return from_rule("UTC0", "UTC")
-  }
-  if written[0].unsafe_to_char() == '/' {
-    return open(written)
-  }
-  // A name first, because `Asia/Shanghai` is a file in the directory and no POSIX
-  // rule spells it; a rule second, because `CST-8` is the other way round. A file
-  // that is there and is not a zone is neither, and says so rather than being read
-  // as a rule that happens to look like its name.
-  let from_file : @zone.Tz? = Some(named(written)) catch {
-    Missing(_) | Unreadable(_) => None
-    e => raise e
-  }
-  match from_file {
-    Some(tz) => tz
-    None => from_rule(written, written)
-  }
-}
-
-///|
-/// A zone built from a POSIX TZ rule, in force from the beginning of time.
 fn from_rule(text : String, name : String) -> @zone.Tz raise Refused {
   let rule = @zone.Rule::parse(text) catch { e => raise BadZone(e) }
-  // The zone opens in standard time and the rule carries on from there, so the one
-  // reading is the rule's own standard offset rather than a computation at an
-  // instant a rule has no opinion about.
   let opening : @zone.Reading = {
     epoch: beginning,
     offset: rule.std_offset,

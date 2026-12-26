@@ -2,73 +2,12 @@
 // SPDX-License-Identifier: Apache-2.0
 
 ///|
-/// Why a zone, a rule or a wall clock was refused.
-///
-/// A zone database is a binary format with a version byte, a set of rules whose
-/// text is a small language of its own, and a question — which instant does this
-/// clock name — that has no answer for one hour a year in most of the world.
-/// Each of those fails in its own way, and the message says which.
-#derive(Eq, Debug)
-pub(all) suberror Refused {
-  /// The bytes are not a TZif file, or are one this reader does not know how to
-  /// walk. `at` is the byte offset where reading stopped.
-  Malformed(kind~ : String, at~ : Int32)
-  /// Fewer bytes than the header promised.
-  Truncated(want~ : Int32, got~ : Int32)
-  /// A TZif version this reader does not implement, `'1'` to `'4'` being the ones
-  /// it does.
-  Unsupported(version~ : Char)
-  /// A zone name no database has.
-  Unknown(name~ : String)
-  /// A wall clock that names no instant, refused by [`Fold::Reject`].
-  Missing(text~ : String)
-  /// A value or a length outside the range this library keeps: an instant too
-  /// far from the epoch to be counted in nanoseconds, a difference longer than
-  /// one, a field the calendar has no room for.
-  Range(text~ : String)
-  /// A field of a date and time that is out of range, the refusal the calendar
-  /// and the clock give: the day the month does not have, the second that is not
-  /// a clock reading. It is carried here rather than raised by the package that
-  /// does not have a calendar of its own, so a `ZonedDateTime` built from fields
-  /// refuses with one type for both what is out of range and what the zone would
-  /// not place.
-  BadDate(@moondate.Refused)
-}
-
-///|
-pub impl Show for Refused with fn output(self, logger) {
-  match self {
-    Malformed(kind~, at~) =>
-      logger.write_string("\{kind} is malformed at byte \{at}")
-    Truncated(want~, got~) =>
-      logger.write_string("wanted \{want} bytes, got \{got}")
-    Unsupported(version~) =>
-      logger.write_string(
-        "TZif version \{version} is not one this reader reads",
-      )
-    Unknown(name~) => logger.write_string("no such zone: \{name}")
-    Missing(text~) => logger.write_string("this clock never happens: \{text}")
-    Range(text~) => logger.write_string(text)
-    BadDate(e) => logger.write_string(e.to_string())
-  }
-}
-
-///|
-pub extend Refused with Debug::{to_repr}
-
-///|
-pub extend Refused with Show::{to_string, output}
-
-///|
-pub extend Refused with Eq::{not_equal, equal}
-
-///|
 /// What a zone reads at one instant: the offset in force, whether daylight saving
 /// was on, and the abbreviation written for it.
 ///
 /// `epoch` is when the reading began, not the instant it was asked about, so a
 /// table of readings doubles as the list of changes.
-#derive(Eq, Debug)
+#derive(Eq, Hash, Debug, ToJson, FromJson)
 pub(all) struct Reading {
   epoch : Int64
   offset : Int32
@@ -83,29 +22,13 @@ pub extend Reading with Debug::{to_repr}
 pub extend Reading with Eq::{not_equal, equal}
 
 ///|
-/// Which side of a fold a wall clock lands on.
-///
-/// Most zones move their clocks twice a year, so one hour of the year happens
-/// twice and another never happens at all. Asking a zone for an instant from a
-/// wall clock therefore has three defensible answers and one that refuses.
-///
-/// `Compatible` is what Python's `fold=0` and Temporal's `disambiguation:
-/// "compatible"` both do: the first of two repeated hours, the second of two
-/// skipped ones. `Earlier` and `Later` pick by instant. Python's `fold=1` is
-/// `Later` for a repeated clock and `Earlier` for a skipped one.
-#derive(Eq, Debug)
-pub(all) enum Fold {
-  Compatible
-  Earlier
-  Later
-  Reject
-}
+pub extend Reading with Hash::{hash, hash_combine}
 
 ///|
-pub extend Fold with Debug::{to_repr}
+pub extend Reading with ToJson::{to_json}
 
 ///|
-pub extend Fold with Eq::{not_equal, equal}
+pub extend Reading with FromJson::{from_json}
 
 ///|
 /// The instants a wall clock names in a zone.
@@ -197,11 +120,24 @@ pub fn Local::is_exact(self : Local) -> Bool {
 /// The first reading is the one in force from the beginning of time; each later
 /// one starts at its own `epoch`. The rule is what a TZif file's footer holds and
 /// what makes a date a century out answerable without a table that long.
+#derive(Eq, Debug, ToJson, FromJson)
 pub struct Tz {
   name : String
   readings : Array[Reading]
   rule : Rule?
 }
+
+///|
+pub extend Tz with Debug::{to_repr}
+
+///|
+pub extend Tz with Eq::{not_equal, equal}
+
+///|
+pub extend Tz with ToJson::{to_json}
+
+///|
+pub extend Tz with FromJson::{from_json}
 
 ///|
 /// The name the zone is filed under.
@@ -225,9 +161,11 @@ pub fn Tz::rule(self : Tz) -> Rule? {
 /// What the zone reads at an instant.
 pub fn Tz::at(self : Tz, epoch : Int64) -> Reading {
   let readings = self.readings
-  // Past the table the rule decides, which is what a TZif footer is for.
   if readings.length() == 0 {
-    return { epoch, offset: 0, is_dst: false, abbrev: "UTC", }
+    match self.rule {
+      Some(rule) => return rule.at(epoch)
+      None => return { epoch, offset: 0, is_dst: false, abbrev: "UTC", }
+    }
   }
   let last = readings[readings.length() - 1]
   match self.rule {
@@ -354,12 +292,7 @@ pub fn Tz::of(name~ : String, readings~ : Array[Reading], rule? : Rule) -> Tz {
 }
 
 ///|
-/// The instants a wall clock names, given the seconds since the epoch that the
-/// clock would name if UTC were the truth.
 fn resolve(tz : Tz, wall : Int64) -> Local {
-  // The two candidate offsets are the readings either side of the wall clock read
-  // as if it were UTC; a transition inside the gap between them is what makes the
-  // answer ambiguous or empty.
   let before = tz.at(wall - 86400L)
   let after = tz.at(wall + 86400L)
   let first = wall - before.offset.to_int64()
@@ -367,7 +300,6 @@ fn resolve(tz : Tz, wall : Int64) -> Local {
   if first == second {
     return Exact(instant=first)
   }
-  // Both candidates have to agree with the offset the zone actually had at them.
   let ok_first = tz.offset(first) == before.offset
   let ok_second = tz.offset(second) == after.offset
   let early = if first < second { first } else { second }

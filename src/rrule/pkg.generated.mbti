@@ -1,0 +1,223 @@
+// Generated file, DON'T EDIT IT
+package "moonbitstack/moondate/rrule"
+
+import {
+  "moonbitlang/core/debug",
+  "moonbitlang/core/json",
+  "moonbitstack/moondate",
+  "moonbitstack/moondate/cal",
+  "moonbitstack/moondate/zone",
+}
+
+// Values
+
+// Errors
+#derive(Eq, @debug.Debug)
+pub(all) suberror Refused {
+  Malformed(String)
+  Range(field~ : String, got~ : Int32, low~ : Int32, high~ : Int32)
+  Exceeded(steps~ : Int32)
+}
+pub fn Refused::equal(Self, Self) -> Bool
+pub fn Refused::not_equal(Self, Self) -> Bool
+pub fn Refused::output(Self, &Logger) -> Unit
+pub fn Refused::to_repr(Self) -> @debug.Repr
+pub fn Refused::to_string(Self) -> String
+pub impl Show for Refused
+
+// Types and methods
+#derive(Compare, Eq, Hash, @debug.Debug, @json.FromJson, @json.ToJson)
+pub(all) enum Freq {
+  Yearly
+  Monthly
+  Weekly
+  Daily
+  Hourly
+  Minutely
+  Secondly
+}
+pub fn Freq::compare(Self, Self) -> Int32
+pub fn Freq::equal(Self, Self) -> Bool
+pub fn Freq::from_json(@json.Json, @json.DecodeContext) -> Self raise @json.JsonDecodeError
+pub fn Freq::ge(Self, Self) -> Bool
+pub fn Freq::gt(Self, Self) -> Bool
+pub fn Freq::hash(Self) -> Int32
+pub fn Freq::hash_combine(Self, Hasher) -> Unit
+pub fn Freq::le(Self, Self) -> Bool
+pub fn Freq::lt(Self, Self) -> Bool
+pub fn Freq::not_equal(Self, Self) -> Bool
+pub fn Freq::output(Self, &Logger) -> Unit
+pub fn Freq::to_json(Self) -> @json.Json
+pub fn Freq::to_repr(Self) -> @debug.Repr
+pub fn Freq::to_string(Self) -> String
+pub impl Show for Freq
+
+#derive(Compare, Eq, Hash, @debug.Debug, @json.FromJson, @json.ToJson)
+pub(all) struct MonthSpec {
+  month : Int32
+  leap : Bool
+}
+pub fn MonthSpec::compare(Self, Self) -> Int32
+pub fn MonthSpec::equal(Self, Self) -> Bool
+pub fn MonthSpec::from_json(@json.Json, @json.DecodeContext) -> Self raise @json.JsonDecodeError
+pub fn MonthSpec::ge(Self, Self) -> Bool
+pub fn MonthSpec::gt(Self, Self) -> Bool
+pub fn MonthSpec::hash(Self) -> Int32
+pub fn MonthSpec::hash_combine(Self, Hasher) -> Unit
+pub fn MonthSpec::le(Self, Self) -> Bool
+pub fn MonthSpec::lt(Self, Self) -> Bool
+pub fn MonthSpec::not_equal(Self, Self) -> Bool
+pub fn MonthSpec::output(Self, &Logger) -> Unit
+pub fn MonthSpec::to_json(Self) -> @json.Json
+pub fn MonthSpec::to_repr(Self) -> @debug.Repr
+pub fn MonthSpec::to_string(Self) -> String
+pub impl Show for MonthSpec
+
+#derive(Compare, Eq, Hash, @debug.Debug, @json.FromJson, @json.ToJson)
+pub(all) struct NWeekday {
+  nth : Int32?
+  weekday : Weekday
+}
+pub fn NWeekday::compare(Self, Self) -> Int32
+pub fn NWeekday::equal(Self, Self) -> Bool
+pub fn NWeekday::from_json(@json.Json, @json.DecodeContext) -> Self raise @json.JsonDecodeError
+pub fn NWeekday::ge(Self, Self) -> Bool
+pub fn NWeekday::gt(Self, Self) -> Bool
+pub fn NWeekday::hash(Self) -> Int32
+pub fn NWeekday::hash_combine(Self, Hasher) -> Unit
+pub fn NWeekday::le(Self, Self) -> Bool
+pub fn NWeekday::lt(Self, Self) -> Bool
+pub fn NWeekday::not_equal(Self, Self) -> Bool
+pub fn NWeekday::output(Self, &Logger) -> Unit
+pub fn NWeekday::to_json(Self) -> @json.Json
+pub fn NWeekday::to_repr(Self) -> @debug.Repr
+pub fn NWeekday::to_string(Self) -> String
+pub impl Show for NWeekday
+
+#derive(Eq, @debug.Debug)
+pub(all) struct RRule {
+  freq : Freq
+  interval : Int32
+  count : Int32?
+  until : Until?
+  wkst : Weekday
+  bymonth : Array[MonthSpec]
+  bymonthday : Array[Int32]
+  byyearday : Array[Int32]
+  byweekno : Array[Int32]
+  byday : Array[NWeekday]
+  byhour : Array[Int32]
+  byminute : Array[Int32]
+  bysecond : Array[Int32]
+  bysetpos : Array[Int32]
+  rscale : @cal.Calendar?
+  skip : Skip
+}
+pub fn RRule::after(Self, @zone.ZonedDateTime, @zone.ZonedDateTime, inclusive? : Bool, fold? : @zone.Fold, config? : @moondate.DateConfig, max_steps? : Int32) -> @zone.ZonedDateTime? raise Refused
+pub fn RRule::all(Self, @zone.ZonedDateTime, fold? : @zone.Fold, config? : @moondate.DateConfig, max_steps? : Int32) -> Array[@zone.ZonedDateTime] raise Refused
+pub fn RRule::before(Self, @zone.ZonedDateTime, @zone.ZonedDateTime, inclusive? : Bool, fold? : @zone.Fold, config? : @moondate.DateConfig, max_steps? : Int32) -> @zone.ZonedDateTime? raise Refused
+pub fn RRule::between(Self, @zone.ZonedDateTime, after~ : @zone.ZonedDateTime, before~ : @zone.ZonedDateTime, inclusive? : Bool, fold? : @zone.Fold, config? : @moondate.DateConfig, max_steps? : Int32) -> Array[@zone.ZonedDateTime] raise Refused
+pub fn RRule::equal(Self, Self) -> Bool
+pub fn RRule::iter(Self, @zone.ZonedDateTime, fold? : @zone.Fold, config? : @moondate.DateConfig, max_steps? : Int32) -> Iter[@zone.ZonedDateTime]
+pub fn RRule::new(Freq, interval? : Int32, count? : Int32, until? : Until, wkst? : Weekday, bymonth? : Array[MonthSpec], bymonthday? : Array[Int32], byyearday? : Array[Int32], byweekno? : Array[Int32], byday? : Array[NWeekday], byhour? : Array[Int32], byminute? : Array[Int32], bysecond? : Array[Int32], bysetpos? : Array[Int32], rscale? : @cal.Calendar, skip? : Skip) -> Self raise Refused
+pub fn RRule::not_equal(Self, Self) -> Bool
+pub fn RRule::output(Self, &Logger) -> Unit
+pub fn RRule::parse(StringView) -> Self raise Refused
+pub fn RRule::to_repr(Self) -> @debug.Repr
+pub fn RRule::to_string(Self) -> String
+pub impl Show for RRule
+
+#derive(Eq, @debug.Debug)
+pub(all) struct RRuleSet {
+  dtstart : @zone.ZonedDateTime
+  rrules : Array[RRule]
+  exrules : Array[RRule]
+  rdates : Array[@zone.ZonedDateTime]
+  exdates : Array[@zone.ZonedDateTime]
+}
+pub fn RRuleSet::all(Self, fold? : @zone.Fold, config? : @moondate.DateConfig, max_steps? : Int32) -> Array[@zone.ZonedDateTime] raise Refused
+pub fn RRuleSet::between(Self, after~ : @zone.ZonedDateTime, before~ : @zone.ZonedDateTime, inclusive? : Bool, fold? : @zone.Fold, config? : @moondate.DateConfig, max_steps? : Int32) -> Array[@zone.ZonedDateTime] raise Refused
+pub fn RRuleSet::equal(Self, Self) -> Bool
+pub fn RRuleSet::iter(Self, fold? : @zone.Fold, config? : @moondate.DateConfig, max_steps? : Int32) -> Iter[@zone.ZonedDateTime]
+pub fn RRuleSet::new(@zone.ZonedDateTime) -> Self
+pub fn RRuleSet::not_equal(Self, Self) -> Bool
+pub fn RRuleSet::to_repr(Self) -> @debug.Repr
+pub fn RRuleSet::with_exdate(Self, @zone.ZonedDateTime) -> Self
+pub fn RRuleSet::with_exrule(Self, RRule) -> Self
+pub fn RRuleSet::with_rdate(Self, @zone.ZonedDateTime) -> Self
+pub fn RRuleSet::with_rrule(Self, RRule) -> Self
+
+#derive(Compare, Eq, Hash, @debug.Debug, @json.FromJson, @json.ToJson)
+pub(all) enum Skip {
+  Omit
+  Backward
+  Forward
+}
+pub fn Skip::compare(Self, Self) -> Int32
+pub fn Skip::equal(Self, Self) -> Bool
+pub fn Skip::from_json(@json.Json, @json.DecodeContext) -> Self raise @json.JsonDecodeError
+pub fn Skip::ge(Self, Self) -> Bool
+pub fn Skip::gt(Self, Self) -> Bool
+pub fn Skip::hash(Self) -> Int32
+pub fn Skip::hash_combine(Self, Hasher) -> Unit
+pub fn Skip::le(Self, Self) -> Bool
+pub fn Skip::lt(Self, Self) -> Bool
+pub fn Skip::not_equal(Self, Self) -> Bool
+pub fn Skip::output(Self, &Logger) -> Unit
+pub fn Skip::to_json(Self) -> @json.Json
+pub fn Skip::to_repr(Self) -> @debug.Repr
+pub fn Skip::to_string(Self) -> String
+pub impl Show for Skip
+
+#derive(Compare, Eq, Hash, @debug.Debug, @json.FromJson, @json.ToJson)
+pub(all) enum Until {
+  Utc(@moondate.Instant)
+  Local(@moondate.Date, @moondate.Time)
+  DateOnly(@moondate.Date)
+}
+pub fn Until::compare(Self, Self) -> Int32
+pub fn Until::equal(Self, Self) -> Bool
+pub fn Until::from_json(@json.Json, @json.DecodeContext) -> Self raise @json.JsonDecodeError
+pub fn Until::ge(Self, Self) -> Bool
+pub fn Until::gt(Self, Self) -> Bool
+pub fn Until::hash(Self) -> Int32
+pub fn Until::hash_combine(Self, Hasher) -> Unit
+pub fn Until::le(Self, Self) -> Bool
+pub fn Until::lt(Self, Self) -> Bool
+pub fn Until::not_equal(Self, Self) -> Bool
+pub fn Until::to_json(Self) -> @json.Json
+pub fn Until::to_repr(Self) -> @debug.Repr
+
+#derive(Compare, Eq, Hash, @debug.Debug, @json.FromJson, @json.ToJson)
+pub(all) enum Weekday {
+  Mon
+  Tue
+  Wed
+  Thu
+  Fri
+  Sat
+  Sun
+}
+pub fn Weekday::compare(Self, Self) -> Int32
+pub fn Weekday::equal(Self, Self) -> Bool
+pub fn Weekday::from_code(StringView) -> Self raise Refused
+pub fn Weekday::from_json(@json.Json, @json.DecodeContext) -> Self raise @json.JsonDecodeError
+pub fn Weekday::from_sunday0(Int32) -> Self
+pub fn Weekday::ge(Self, Self) -> Bool
+pub fn Weekday::gt(Self, Self) -> Bool
+pub fn Weekday::hash(Self) -> Int32
+pub fn Weekday::hash_combine(Self, Hasher) -> Unit
+pub fn Weekday::le(Self, Self) -> Bool
+pub fn Weekday::lt(Self, Self) -> Bool
+pub fn Weekday::not_equal(Self, Self) -> Bool
+pub fn Weekday::output(Self, &Logger) -> Unit
+pub fn Weekday::to_code(Self) -> String
+pub fn Weekday::to_json(Self) -> @json.Json
+pub fn Weekday::to_repr(Self) -> @debug.Repr
+pub fn Weekday::to_string(Self) -> String
+pub fn Weekday::to_sunday0(Self) -> Int32
+pub impl Show for Weekday
+
+// Type aliases
+
+// Traits

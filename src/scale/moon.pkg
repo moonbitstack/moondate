@@ -1,0 +1,5 @@
+// Lossless physical time scales: injectable IERS leap-second tables, UTC/TAI/GPS/TT
+// conversions, and exact two-part Julian Date / Modified Julian Date.
+import {
+  "moonbitstack/moondate",
+}

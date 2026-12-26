@@ -109,7 +109,6 @@ pub fn Period::parse(text : StringView) -> Period raise Refused {
 }
 
 ///|
-/// A number and the digits after its point, and where the text carries on.
 fn read_number(
   text : StringView,
   from : Int32,
@@ -148,11 +147,6 @@ fn read_number(
 }
 
 ///|
-/// The length a fraction of a field stands for: `5` of a day is twelve hours.
-///
-/// The digits are taken as a fraction of the field's own length, which is exact
-/// for a field that divides evenly into nanoseconds, and the result is written in
-/// the fields below the one it was written on.
 fn fraction_of(
   digits : String,
   unit_nanos : Int64,
@@ -169,4 +163,136 @@ fn fraction_of(
   }
   let part = value * (unit_nanos / scale)
   balanced_from(landing_of_nanos(part * sign), Hours)
+}
+
+///|
+fn largest_of(length : Period) -> TimeUnit {
+  if length.years != 0L {
+    Years
+  } else if length.months != 0L {
+    Months
+  } else if length.weeks != 0L {
+    Weeks
+  } else if length.days != 0L {
+    Days
+  } else if length.hours != 0L {
+    Hours
+  } else if length.minutes != 0L {
+    Minutes
+  } else if length.seconds != 0L {
+    Seconds
+  } else {
+    Nanos
+  }
+}
+
+///|
+fn step_checked(
+  unit : TimeUnit,
+  increment : Int64,
+  largest : TimeUnit,
+) -> Unit raise Refused {
+  if increment < 1L {
+    raise Malformed("the increment is not a positive number")
+  }
+  if !unit.is_exact() {
+    if increment != 1L && unit != largest {
+      raise Malformed(
+        "a calendar unit is stepped by one unless it is the whole answer",
+      )
+    }
+    return
+  }
+  let limit = match unit {
+    Hours => 24L
+    Minutes | Seconds => 60L
+    _ => 1000L
+  }
+  if increment >= limit || limit % increment != 0L {
+    raise Malformed("the increment does not divide the unit it steps by")
+  }
+}
+
+///|
+fn unit_of_order(order : Int32) -> TimeUnit {
+  match order {
+    0 => Nanos
+    1 => Micros
+    2 => Millis
+    3 => Seconds
+    4 => Minutes
+    5 => Hours
+    6 => Days
+    7 => Weeks
+    8 => Months
+    _ => Years
+  }
+}
+
+///|
+fn field_of(length : Period, unit : TimeUnit) -> Int64 {
+  match unit {
+    Years => length.years
+    Months => length.months
+    Weeks => length.weeks
+    Days => length.days
+    Hours => length.hours
+    Minutes => length.minutes
+    Seconds => length.seconds
+    Millis => length.nanos / 1_000_000L
+    Micros => length.nanos / 1_000L
+    Nanos => length.nanos
+  }
+}
+
+///|
+fn with_field_of(length : Period, unit : TimeUnit, value : Int64) -> Period {
+  match unit {
+    Years => { ..length, years: value, }
+    Months => { ..length, months: value, }
+    Weeks => { ..length, weeks: value, }
+    Days => { ..length, days: value, }
+    Hours => { ..length, hours: value, }
+    Minutes => { ..length, minutes: value, }
+    Seconds => { ..length, seconds: value, }
+    Millis => { ..length, nanos: value * 1_000_000L, }
+    Micros => { ..length, nanos: value * 1_000L, }
+    Nanos => { ..length, nanos: value, }
+  }
+}
+
+///|
+fn shorter_than(length : Period, unit : TimeUnit) -> Period {
+  match unit {
+    Years =>
+      {
+        ..length,
+        months: 0L,
+        weeks: 0L,
+        days: 0L,
+        hours: 0L,
+        minutes: 0L,
+        seconds: 0L,
+        nanos: 0L,
+      }
+    Months =>
+      {
+        ..length,
+        weeks: 0L,
+        days: 0L,
+        hours: 0L,
+        minutes: 0L,
+        seconds: 0L,
+        nanos: 0L,
+      }
+    Weeks =>
+      { ..length, days: 0L, hours: 0L, minutes: 0L, seconds: 0L, nanos: 0L, }
+    Days => { ..length, hours: 0L, minutes: 0L, seconds: 0L, nanos: 0L, }
+    Hours => { ..length, minutes: 0L, seconds: 0L, nanos: 0L, }
+    Minutes => { ..length, seconds: 0L, nanos: 0L, }
+    Seconds => { ..length, nanos: 0L, }
+    Millis => { ..length, nanos: length.nanos - length.nanos % 1_000_000L, }
+    Micros => { ..length, nanos: length.nanos - length.nanos % 1_000L, }
+    Nanos => length
+  }
 }

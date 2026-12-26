@@ -3,6 +3,7 @@ package "moonbitstack/moondate/zone"
 
 import {
   "moonbitlang/core/debug",
+  "moonbitlang/core/json",
   "moonbitstack/moondate",
 }
 
@@ -27,13 +28,17 @@ pub fn Refused::to_string(Self) -> String
 pub impl Show for Refused
 
 // Types and methods
-#derive(Eq, @debug.Debug)
+#derive(Eq, Hash, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct ClockRule {
   onset : Onset
   seconds : Int32
 }
 pub fn ClockRule::equal(Self, Self) -> Bool
+pub fn ClockRule::from_json(@json.Json, @json.DecodeContext) -> Self raise @json.JsonDecodeError
+pub fn ClockRule::hash(Self) -> Int32
+pub fn ClockRule::hash_combine(Self, Hasher) -> Unit
 pub fn ClockRule::not_equal(Self, Self) -> Bool
+pub fn ClockRule::to_json(Self) -> @json.Json
 pub fn ClockRule::to_repr(Self) -> @debug.Repr
 
 #derive(Eq, @debug.Debug)
@@ -45,15 +50,26 @@ pub fn Direction::equal(Self, Self) -> Bool
 pub fn Direction::not_equal(Self, Self) -> Bool
 pub fn Direction::to_repr(Self) -> @debug.Repr
 
-#derive(Eq, @debug.Debug)
+#derive(Compare, Eq, Hash, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) enum Fold {
   Compatible
   Earlier
   Later
   Reject
 }
+pub fn Fold::compare(Self, Self) -> Int32
 pub fn Fold::equal(Self, Self) -> Bool
+pub fn Fold::from_config(@moondate.Fold) -> Self
+pub fn Fold::from_json(@json.Json, @json.DecodeContext) -> Self raise @json.JsonDecodeError
+pub fn Fold::ge(Self, Self) -> Bool
+pub fn Fold::gt(Self, Self) -> Bool
+pub fn Fold::hash(Self) -> Int32
+pub fn Fold::hash_combine(Self, Hasher) -> Unit
+pub fn Fold::le(Self, Self) -> Bool
+pub fn Fold::lt(Self, Self) -> Bool
 pub fn Fold::not_equal(Self, Self) -> Bool
+pub fn Fold::to_config(Self) -> @moondate.Fold
+pub fn Fold::to_json(Self) -> @json.Json
 pub fn Fold::to_repr(Self) -> @debug.Repr
 
 #derive(Eq, @debug.Debug)
@@ -71,28 +87,54 @@ pub fn Local::to_repr(Self) -> @debug.Repr
 pub fn Local::to_string(Self) -> String
 pub impl Show for Local
 
-#derive(Eq, @debug.Debug)
+type MemoryTzSource
+pub fn MemoryTzSource::find_zone(Self, StringView) -> Tz?
+pub fn MemoryTzSource::list_zones(Self) -> Array[String]
+pub fn MemoryTzSource::load_zone(Self, StringView) -> Tz raise Refused
+pub fn MemoryTzSource::new() -> Self
+pub fn MemoryTzSource::of(Array[Tz]) -> Self
+pub fn MemoryTzSource::register(Self, Tz, name? : String) -> Unit
+pub fn MemoryTzSource::register_alias(Self, String, String) -> Unit
+pub fn MemoryTzSource::register_tzif(Self, String, Bytes) -> Unit raise Refused
+pub impl TzSource for MemoryTzSource
+
+#derive(Compare, Eq, Hash, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) enum OffsetPolicy {
   Prefer
   Ignore
   Use
   Reject
 }
+pub fn OffsetPolicy::compare(Self, Self) -> Int32
 pub fn OffsetPolicy::equal(Self, Self) -> Bool
+pub fn OffsetPolicy::from_config(@moondate.OffsetPolicy) -> Self
+pub fn OffsetPolicy::from_json(@json.Json, @json.DecodeContext) -> Self raise @json.JsonDecodeError
+pub fn OffsetPolicy::ge(Self, Self) -> Bool
+pub fn OffsetPolicy::gt(Self, Self) -> Bool
+pub fn OffsetPolicy::hash(Self) -> Int32
+pub fn OffsetPolicy::hash_combine(Self, Hasher) -> Unit
+pub fn OffsetPolicy::le(Self, Self) -> Bool
+pub fn OffsetPolicy::lt(Self, Self) -> Bool
 pub fn OffsetPolicy::not_equal(Self, Self) -> Bool
+pub fn OffsetPolicy::to_config(Self) -> @moondate.OffsetPolicy
+pub fn OffsetPolicy::to_json(Self) -> @json.Json
 pub fn OffsetPolicy::to_repr(Self) -> @debug.Repr
 
-#derive(Eq, @debug.Debug)
+#derive(Eq, Hash, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) enum Onset {
   MonthWeekDay(month~ : Int32, week~ : Int32, weekday~ : Int32)
   Julian(n~ : Int32)
   Days(n~ : Int32)
 }
 pub fn Onset::equal(Self, Self) -> Bool
+pub fn Onset::from_json(@json.Json, @json.DecodeContext) -> Self raise @json.JsonDecodeError
+pub fn Onset::hash(Self) -> Int32
+pub fn Onset::hash_combine(Self, Hasher) -> Unit
 pub fn Onset::not_equal(Self, Self) -> Bool
+pub fn Onset::to_json(Self) -> @json.Json
 pub fn Onset::to_repr(Self) -> @debug.Repr
 
-#derive(Eq, @debug.Debug)
+#derive(Eq, Hash, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct Reading {
   epoch : Int64
   offset : Int32
@@ -100,10 +142,14 @@ pub(all) struct Reading {
   abbrev : String
 }
 pub fn Reading::equal(Self, Self) -> Bool
+pub fn Reading::from_json(@json.Json, @json.DecodeContext) -> Self raise @json.JsonDecodeError
+pub fn Reading::hash(Self) -> Int32
+pub fn Reading::hash_combine(Self, Hasher) -> Unit
 pub fn Reading::not_equal(Self, Self) -> Bool
+pub fn Reading::to_json(Self) -> @json.Json
 pub fn Reading::to_repr(Self) -> @debug.Repr
 
-#derive(Eq, @debug.Debug)
+#derive(Eq, Hash, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct Rule {
   std_offset : Int32
   std_abbrev : String
@@ -114,11 +160,16 @@ pub(all) struct Rule {
 }
 pub fn Rule::at(Self, Int64) -> Reading
 pub fn Rule::equal(Self, Self) -> Bool
+pub fn Rule::from_json(@json.Json, @json.DecodeContext) -> Self raise @json.JsonDecodeError
+pub fn Rule::hash(Self) -> Int32
+pub fn Rule::hash_combine(Self, Hasher) -> Unit
 pub fn Rule::not_equal(Self, Self) -> Bool
 pub fn Rule::parse(StringView) -> Self raise Refused
 pub fn Rule::text(Self) -> String
+pub fn Rule::to_json(Self) -> @json.Json
 pub fn Rule::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub struct Tz {
   name : String
   readings : Array[Reading]
@@ -128,43 +179,60 @@ pub fn Tz::abbrev(Self, Int64) -> String
 pub fn Tz::at(Self, Int64) -> Reading
 pub fn Tz::changes(Self, from~ : Int64, to~ : Int64) -> Array[Reading]
 pub fn Tz::epoch(Self, @moondate.Date, @moondate.Time, fold? : Fold) -> Int64 raise Refused
+pub fn Tz::equal(Self, Self) -> Bool
+pub fn Tz::from_json(@json.Json, @json.DecodeContext) -> Self raise @json.JsonDecodeError
 pub fn Tz::is_dst(Self, Int64) -> Bool
 pub fn Tz::moment(Self, Int64, nano? : Int32) -> @moondate.Moment
 pub fn Tz::name(Self) -> String
+pub fn Tz::not_equal(Self, Self) -> Bool
 pub fn Tz::of(name~ : String, readings~ : Array[Reading], rule? : Rule) -> Self
 pub fn Tz::offset(Self, Int64) -> Int32
 pub fn Tz::parse(Bytes, name? : String) -> Self raise Refused
 pub fn Tz::read(Self, @moondate.Date, @moondate.Time) -> Local
 pub fn Tz::readings(Self) -> Array[Reading]
 pub fn Tz::rule(Self) -> Rule?
+pub fn Tz::to_json(Self) -> @json.Json
+pub fn Tz::to_repr(Self) -> @debug.Repr
 pub fn Tz::transition(Self, Int64, direction~ : Direction) -> Int64?
 pub fn Tz::zoned(Self, @moondate.Moment, fold? : Fold) -> @moondate.Moment raise Refused
 
+#derive(@debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct ZonedDateTime {
   epoch : Int64
   nano : Int32
   tz : Tz
 }
 pub fn ZonedDateTime::abbrev(Self) -> String
-pub fn ZonedDateTime::add(Self, @moondate.Period, offset? : OffsetPolicy, fold? : Fold) -> Self raise Refused
+pub fn ZonedDateTime::add(Self, @moondate.Period, offset? : OffsetPolicy, fold? : Fold, overflow? : @moondate.Overflow) -> Self raise Refused
 pub fn ZonedDateTime::compare(Self, Self) -> Int32
 pub fn ZonedDateTime::date(Self) -> @moondate.Date
 pub fn ZonedDateTime::day(Self) -> Int32
 pub fn ZonedDateTime::epoch(Self) -> Int64
+pub fn ZonedDateTime::equal(Self, Self) -> Bool
 pub fn ZonedDateTime::equals(Self, Self) -> Bool
 pub fn ZonedDateTime::era(Self) -> String?
 pub fn ZonedDateTime::era_year(Self) -> Int32?
+pub fn ZonedDateTime::from_instant(@moondate.Instant, zone~ : Tz) -> Self
+pub fn ZonedDateTime::from_json(@json.Json, @json.DecodeContext) -> Self raise @json.JsonDecodeError
 pub fn ZonedDateTime::from_unix(Int64, nano? : Int32, zone~ : Tz) -> Self
+pub fn ZonedDateTime::ge(Self, Self) -> Bool
 pub fn ZonedDateTime::get_time_zone_transition(Self, direction~ : Direction) -> Self?
+pub fn ZonedDateTime::gt(Self, Self) -> Bool
+pub fn ZonedDateTime::hash(Self) -> Int32
+pub fn ZonedDateTime::hash_combine(Self, Hasher) -> Unit
 pub fn ZonedDateTime::hour(Self) -> Int32
 pub fn ZonedDateTime::hours_in_day(Self) -> Int32
 pub fn ZonedDateTime::into(Self, Tz) -> Self
 pub fn ZonedDateTime::is_dst(Self) -> Bool
 pub fn ZonedDateTime::isoformat(Self, fraction? : Int32, zone_name? : Bool, offset? : Bool, smallest_unit? : @moondate.TimeUnit, rounding? : @moondate.Rounding, critical? : Bool) -> String
+pub fn ZonedDateTime::le(Self, Self) -> Bool
+pub fn ZonedDateTime::lt(Self, Self) -> Bool
+pub fn ZonedDateTime::minus(Self, @moondate.Span) -> Self
 pub fn ZonedDateTime::minute(Self) -> Int32
 pub fn ZonedDateTime::moment(Self) -> @moondate.Moment
 pub fn ZonedDateTime::month(Self) -> Int32
 pub fn ZonedDateTime::nanos(Self) -> Int32
+pub fn ZonedDateTime::not_equal(Self, Self) -> Bool
 pub fn ZonedDateTime::of(Int32, Int32, Int32, hour? : Int32, minute? : Int32, second? : Int32, nano? : Int32, zone~ : Tz, fold? : Fold) -> Self raise Refused
 pub fn ZonedDateTime::of_moment(@moondate.Moment, zone~ : Tz, fold? : Fold) -> Self raise Refused
 pub fn ZonedDateTime::offset(Self) -> Int32
@@ -178,8 +246,11 @@ pub fn ZonedDateTime::round(Self, smallest_unit~ : @moondate.TimeUnit, increment
 pub fn ZonedDateTime::second(Self) -> Int32
 pub fn ZonedDateTime::since(Self, Self, largest_unit? : @moondate.TimeUnit, smallest_unit? : @moondate.TimeUnit, rounding? : @moondate.Rounding, increment? : Int64) -> @moondate.Period raise Refused
 pub fn ZonedDateTime::start_of_day(Self) -> Self
-pub fn ZonedDateTime::subtract(Self, @moondate.Period, offset? : OffsetPolicy, fold? : Fold) -> Self raise Refused
+pub fn ZonedDateTime::subtract(Self, @moondate.Period, offset? : OffsetPolicy, fold? : Fold, overflow? : @moondate.Overflow) -> Self raise Refused
 pub fn ZonedDateTime::time(Self) -> @moondate.Time
+pub fn ZonedDateTime::to_instant(Self) -> @moondate.Instant
+pub fn ZonedDateTime::to_json(Self) -> @json.Json
+pub fn ZonedDateTime::to_repr(Self) -> @debug.Repr
 pub fn ZonedDateTime::to_string(Self) -> String
 pub fn ZonedDateTime::until(Self, Self, largest_unit? : @moondate.TimeUnit, smallest_unit? : @moondate.TimeUnit, rounding? : @moondate.Rounding, increment? : Int64) -> @moondate.Period raise Refused
 pub fn ZonedDateTime::with_day(Self, Int32, offset? : OffsetPolicy, fold? : Fold) -> Self raise Refused
@@ -194,8 +265,16 @@ pub fn ZonedDateTime::with_year(Self, Int32, offset? : OffsetPolicy, fold? : Fol
 pub fn ZonedDateTime::year(Self) -> Int32
 pub fn ZonedDateTime::zone(Self) -> Tz
 pub fn ZonedDateTime::zone_name(Self) -> String
+pub impl Compare for ZonedDateTime
+pub impl Eq for ZonedDateTime
+pub impl Hash for ZonedDateTime
 pub impl Show for ZonedDateTime
 
 // Type aliases
 
 // Traits
+pub(open) trait TzSource {
+  fn load_zone(Self, StringView) -> Tz raise Refused
+  fn find_zone(Self, StringView) -> Tz?
+  fn list_zones(Self) -> Array[String]
+}

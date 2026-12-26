@@ -2,6 +2,61 @@
 // SPDX-License-Identifier: Apache-2.0
 
 ///|
+/// The instant `span` later, in the same zone.
+///
+/// The span is added to the point on the line, not to the reading: a day added
+/// here is the instant a day later, and if a change falls in between, the reading
+/// moves across it. That is what a duration means for an instant, and the one
+/// thing that keeps a span added the same however it is split.
+pub fn ZonedDateTime::plus(
+  self : ZonedDateTime,
+  span : @moondate.Span,
+) -> ZonedDateTime {
+  let total = self.epoch * 1_000_000_000L + self.nano.to_int64() + span.nanos
+  let epoch = floor_div(total, 1_000_000_000L)
+  let nano = (total - epoch * 1_000_000_000L).to_int()
+  { epoch, nano, tz: self.tz, }
+}
+
+///|
+/// The instant `span` earlier, in the same zone.
+pub fn ZonedDateTime::minus(
+  self : ZonedDateTime,
+  span : @moondate.Span,
+) -> ZonedDateTime {
+  self.plus(span.neg())
+}
+
+///|
+/// The instant `days` later, in the same zone.
+pub fn ZonedDateTime::plus_days(
+  self : ZonedDateTime,
+  days : Int64,
+) -> ZonedDateTime {
+  self.plus(@moondate.Span::of(@moondate.day, days))
+}
+
+///|
+/// The instant `months` later, in the same zone.
+///
+/// A month is a calendar step, so the reading is moved rather than the instant:
+/// the same day of the month, clamped to one that exists, is read in the month
+/// `months` later, and the offset that was in force is kept if it still is.
+/// Across a change the result is not the old instant plus a fixed number of days,
+/// because that is not what a month is.
+pub fn ZonedDateTime::plus_months(
+  self : ZonedDateTime,
+  months : Int64,
+  offset~ : OffsetPolicy = Prefer,
+  fold~ : Fold = Compatible,
+) -> ZonedDateTime raise Refused {
+  let d = self.date().plus_months(months.to_int())
+  let t = self.time()
+  let epoch = place(d, t, self.tz, Some(self.offset()), offset~, fold~)
+  { epoch, nano: self.nano, tz: self.tz, }
+}
+
+///|
 /// A period added to an instant, the way a calendar adds one.
 ///
 /// The date part is added to the wall clock and read back in the zone, so a day
@@ -14,14 +69,20 @@ pub fn ZonedDateTime::add(
   period : @moondate.Period,
   offset~ : OffsetPolicy = Prefer,
   fold~ : Fold = Compatible,
+  overflow~ : @moondate.Overflow = Constrain,
 ) -> ZonedDateTime raise Refused {
   if period.has_mixed_sign() {
     raise Missing(text="the fields of the period do not run the same way")
   }
   let (date, time) = wall_of(self)
-  let moved = date
-    .plus_months((period.years * 12L + period.months).to_int())
-    .plus_days((period.weeks * 7L + period.days).to_int())
+  let date_only : @moondate.Period = {
+    ..@moondate.zero,
+    years: period.years,
+    months: period.months,
+    weeks: period.weeks,
+    days: period.days,
+  }
+  let moved = date.add(date_only, overflow~) catch { e => raise BadDate(e) }
   let epoch = instant_at(self, moved, time, offset~, fold~)
   let total = epoch * 1_000_000_000L +
     self.nano.to_int64() +
@@ -39,385 +100,10 @@ pub fn ZonedDateTime::subtract(
   period : @moondate.Period,
   offset~ : OffsetPolicy = Prefer,
   fold~ : Fold = Compatible,
+  overflow~ : @moondate.Overflow = Constrain,
 ) -> ZonedDateTime raise Refused {
-  self.add(period.neg(), offset~, fold~)
+  self.add(period.neg(), offset~, fold~, overflow~)
 }
-
-///|
-/// How far ahead of this value another one is, in the units asked for.
-///
-/// `largest_unit` is the biggest field the answer may use — a difference of
-/// thirty days is `P1M` or `P30D` depending on it, and only the calendar can tell
-/// which — and is an hour when left out, since an instant is a count of time
-/// first. `smallest_unit` with `rounding` is how finely it is measured: a
-/// difference of 25 hours is 1 day when asked for in days, and 2 when rounded up.
-///
-/// The answer's sign is the direction from this value to the other one.
-pub fn ZonedDateTime::until(
-  self : ZonedDateTime,
-  other : ZonedDateTime,
-  largest_unit? : @moondate.TimeUnit,
-  smallest_unit? : @moondate.TimeUnit,
-  rounding~ : @moondate.Rounding = Trunc,
-  increment~ : Int64 = 1L,
-) -> @moondate.Period raise Refused {
-  difference(self, other, largest_unit?, smallest_unit?, rounding~, increment~)
-}
-
-///|
-/// How far behind this value another one is.
-///
-/// The reading is [`until`]'s, negated: a difference is not symmetric in a
-/// calendar — a month forward from the thirty-first of January lands on the
-/// twenty-eighth of February, and the way back is thirty-one days — so the count
-/// is taken from this value's side and then turned round, which is what makes
-/// `a.since(b)` the negative of `a.until(b)`.
-pub fn ZonedDateTime::since(
-  self : ZonedDateTime,
-  other : ZonedDateTime,
-  largest_unit? : @moondate.TimeUnit,
-  smallest_unit? : @moondate.TimeUnit,
-  rounding~ : @moondate.Rounding = Trunc,
-  increment~ : Int64 = 1L,
-) -> @moondate.Period raise Refused {
-  difference(
-    self,
-    other,
-    largest_unit?,
-    smallest_unit?,
-    rounding=mirrored(rounding),
-    increment~,
-  ).neg()
-}
-
-///|
-/// The same rounding seen from the other side: a length counted backwards rounds
-/// up where the same length counted forwards rounds down.
-fn mirrored(rounding : @moondate.Rounding) -> @moondate.Rounding {
-  match rounding {
-    Ceil => Floor
-    Floor => Ceil
-    HalfCeil => HalfFloor
-    HalfFloor => HalfCeil
-    _ => rounding
-  }
-}
-
-///|
-/// The largest unit a difference may use, given what was asked for.
-///
-/// An hour is the default, because an instant is a count of time first; a
-/// smallest unit above it lifts the largest, because a difference asked for in
-/// whole days cannot be answered in hours. Asking for a largest unit below the
-/// smallest one is not a difference anyone can want, and it is refused rather
-/// than quietly reordered.
-fn largest_unit_of(
-  largest_unit : @moondate.TimeUnit?,
-  smallest_unit : @moondate.TimeUnit?,
-) -> @moondate.TimeUnit raise Refused {
-  match (largest_unit, smallest_unit) {
-    (Some(largest), Some(smallest)) =>
-      if rank(smallest) > rank(largest) {
-        raise Range(text="the smallest unit is larger than the largest one")
-      } else {
-        largest
-      }
-    (Some(largest), None) => largest
-    (None, Some(smallest)) =>
-      if rank(smallest) > rank(Hours) {
-        smallest
-      } else {
-        Hours
-      }
-    (None, None) => Hours
-  }
-}
-
-///|
-/// The increment a difference may be measured by.
-///
-/// A step has to land on the unit again — there is no fifteen past the hour in a
-/// clock of eleven-minute steps — and a calendar unit is only stepped above one
-/// when it is the whole answer, since half a month is not a month.
-fn check_step(
-  unit : @moondate.TimeUnit,
-  increment : Int64,
-  largest : @moondate.TimeUnit,
-) -> Unit raise Refused {
-  if increment < 1L {
-    raise Range(text="the increment is not a positive number")
-  }
-  if !unit.is_exact() {
-    if increment != 1L && unit != largest {
-      raise Range(
-        text="a calendar unit is stepped by one unless it is the whole answer",
-      )
-    }
-    return
-  }
-  let limit = match unit {
-    Hours => 24L
-    Minutes | Seconds => 60L
-    _ => 1000L
-  }
-  if increment >= limit || limit % increment != 0L {
-    raise Range(text="the increment does not divide the unit it steps by")
-  }
-}
-
-///|
-/// The span from one value to another, before any rounding.
-fn difference(
-  start : ZonedDateTime,
-  end : ZonedDateTime,
-  largest_unit? : @moondate.TimeUnit,
-  smallest_unit? : @moondate.TimeUnit,
-  rounding~ : @moondate.Rounding,
-  increment~ : Int64,
-) -> @moondate.Period raise Refused {
-  // The increment is read and checked whether or not a smallest unit names what
-  // it steps: a count of steps has to be a positive whole number of them, and a
-  // thousand million is the most a unit is ever cut into.
-  if increment < 1L || increment > 1_000_000_000L {
-    raise Range(text="the increment is not a number of steps a unit can take")
-  }
-  let largest = largest_unit_of(largest_unit, smallest_unit)
-  if start.epoch == end.epoch && start.nano == end.nano {
-    return @moondate.zero
-  }
-  let exact = difference_exact(start, end, largest)
-  match smallest_unit {
-    None => exact
-    Some(unit) => {
-      check_step(unit, increment, largest)
-      if largest.is_exact() {
-        // Below a day every unit has one length, so rounding the count of
-        // nanoseconds and writing it out again is the whole of the question.
-        let span = nanos_between(start, end)
-        balance(
-          @moondate.round_increment(
-            span,
-            unit.nanos().unwrap() * increment,
-            rounding,
-          ),
-          largest,
-        )
-      } else {
-        round_difference(
-          origin_of(start),
-          nanos_between(start, end),
-          exact,
-          largest,
-          unit,
-          rounding,
-          increment,
-        )
-      }
-    }
-  }
-}
-
-///|
-/// The difference with the fields the largest unit allows and nothing rounded.
-///
-/// Below a day every unit has the same length, so the answer is the instant
-/// difference written out. From a day up the calendar decides, and a day is as
-/// long as the clocks make it: the difference is taken on the wall clock, with
-/// the remainder — the part of the day the reading is short of — measured on the
-/// instant.
-fn difference_exact(
-  start : ZonedDateTime,
-  end : ZonedDateTime,
-  largest : @moondate.TimeUnit,
-) -> @moondate.Period raise Refused {
-  if largest.is_exact() {
-    return balance_between(start, end, largest)
-  }
-  let sign = end.compare(start)
-  if sign == 0 {
-    return @moondate.zero
-  }
-  let (start_date, start_time) = wall_of(start)
-  let (end_date, end_time) = wall_of(end)
-  // The same day on the wall clock: what is left is a count of time, and the
-  // clock part of an answer is written from hours down whatever the date part
-  // was allowed to use.
-  if start_date == end_date {
-    return balance_between(start, end, Hours)
-  }
-  let mut correction = 0
-  if (end_time.nanos() - start_time.nanos()) * sign.to_int64() < 0L {
-    correction = 1
-  }
-  // At most two days of correction: one for a reading short of the other, and
-  // one more when a change of offset falls in the day that correction moved
-  // across.
-  let limit = if sign > 0 { 2 } else { 1 }
-  while true {
-    let middle = end_date.plus_days(-correction * sign)
-    let middle_epoch = start.tz.epoch(middle, start_time)
-    // The comparison is on the instant, nanoseconds and all: a middle reading in
-    // the same second as the end but after it in the fraction is past it. It is a
-    // comparison of two instants, so it has no limit — a difference of three
-    // centuries is a difference all the same.
-    let towards = apart_of(middle_epoch - start.epoch, 0L).compare(
-      apart_between(start, end),
-    )
-    let reached = if sign > 0 { towards <= 0 } else { towards >= 0 }
-    if correction == limit || reached {
-      let dates = start_date.until(middle, largest_unit=largest)
-      let rest = (end.epoch - middle_epoch) * 1_000_000_000L +
-        end.nano.to_int64() -
-        start.nano.to_int64()
-      let time = balance(rest, Hours)
-      return {
-        years: dates.years,
-        months: dates.months,
-        weeks: dates.weeks,
-        days: dates.days,
-        hours: time.hours,
-        minutes: time.minutes,
-        seconds: time.seconds,
-        nanos: time.nanos,
-      }
-    }
-    correction = correction + 1
-  }
-  @moondate.zero
-}
-
-///|
-/// How big a unit is next to another: a nanosecond is 0, so a bigger number is a
-/// longer unit.
-fn rank(unit : @moondate.TimeUnit) -> Int32 {
-  match unit {
-    Nanos => 0
-    Micros => 1
-    Millis => 2
-    Seconds => 3
-    Minutes => 4
-    Hours => 5
-    Days => 6
-    Weeks => 7
-    Months => 8
-    Years => 9
-  }
-}
-
-///|
-/// How far one instant is from another, written in the fields from `largest` down.
-///
-/// The two parts are what the answer is counted in rather than one number: a
-/// difference of three centuries is nine thousand million hours, which no count of
-/// nanoseconds holds and a field of a duration does.
-fn balance_between(
-  start : ZonedDateTime,
-  end : ZonedDateTime,
-  largest : @moondate.TimeUnit,
-) -> @moondate.Period raise Refused {
-  let apart = apart_between(start, end)
-  if rank(largest) < rank(Seconds) {
-    // Below a second the answer is a count of nanoseconds, and a difference that
-    // long has none to be written as.
-    match apart.as_nanos() {
-      Some(total) => return balance(total, largest)
-      None =>
-        raise Range(
-          text="the difference is longer than a count of nanoseconds holds",
-        )
-    }
-  }
-  if rank(largest) > rank(Days) {
-    // A year, a month or a week is a calendar's answer and comes from `until` on
-    // the dates, not from a count of time.
-    raise Range(text="the unit a difference is written in is a calendar one")
-  }
-  let negative = apart.seconds < 0L
-  let sign = if negative { -1L } else { 1L }
-  let mut seconds = if negative { -apart.seconds } else { apart.seconds }
-  let mut nanos = apart.nanos
-  if negative && nanos != 0L {
-    seconds = seconds - 1L
-    nanos = 1_000_000_000L - nanos
-  }
-  let days = seconds / 86_400L
-  let rest = seconds % 86_400L
-  let hours = rest / 3_600L
-  let minutes = rest % 3_600L / 60L
-  let seconds_field = rest % 60L
-  if rank(largest) >= rank(Days) {
-    {
-      ..@moondate.zero,
-      days: days * sign,
-      hours: hours * sign,
-      minutes: minutes * sign,
-      seconds: seconds_field * sign,
-      nanos: nanos * sign,
-    }
-  } else if largest == Hours {
-    {
-      ..@moondate.zero,
-      hours: (days * 24L + hours) * sign,
-      minutes: minutes * sign,
-      seconds: seconds_field * sign,
-      nanos: nanos * sign,
-    }
-  } else if largest == Minutes {
-    {
-      ..@moondate.zero,
-      minutes: (days * 1_440L + hours * 60L + minutes) * sign,
-      seconds: seconds_field * sign,
-      nanos: nanos * sign,
-    }
-  } else {
-    {
-      ..@moondate.zero,
-      seconds: (days * 86_400L + rest) * sign,
-      nanos: nanos * sign,
-    }
-  }
-}
-
-///|
-/// A count of nanoseconds as the fields from `largest` down.
-fn balance(total : Int64, largest : @moondate.TimeUnit) -> @moondate.Period {
-  let sign = if total < 0L { -1L } else { 1L }
-  let mut rest = if total < 0L { -total } else { total }
-  let top = rank(largest)
-  let mut days = 0L
-  let mut hours = 0L
-  let mut minutes = 0L
-  let mut seconds = 0L
-  if top >= 6 {
-    days = rest / 86_400_000_000_000L
-    rest = rest % 86_400_000_000_000L
-  }
-  if top >= 5 {
-    hours = rest / 3_600_000_000_000L
-    rest = rest % 3_600_000_000_000L
-  }
-  if top >= 4 {
-    minutes = rest / 60_000_000_000L
-    rest = rest % 60_000_000_000L
-  }
-  if top >= 3 {
-    seconds = rest / 1_000_000_000L
-    rest = rest % 1_000_000_000L
-  }
-  {
-    years: 0L,
-    months: 0L,
-    weeks: 0L,
-    days: days * sign,
-    hours: hours * sign,
-    minutes: minutes * sign,
-    seconds: seconds * sign,
-    nanos: rest * sign,
-  }
-}
-
-///|
-/// The period with everything below `unit` dropped.
 
 ///|
 /// The instant moved to the nearest multiple of a unit, in this zone.
@@ -452,11 +138,6 @@ pub fn ZonedDateTime::round(
 }
 
 ///|
-/// Refuse an increment a unit cannot be stepped by.
-///
-/// A step has to land on the unit again: there is no fifteen past the hour in a
-/// clock of five-minute steps, and a day is the largest unit an instant rounds
-/// to, so it has no step but one.
 fn check_increment(
   unit : @moondate.TimeUnit,
   increment : Int64,
@@ -482,7 +163,6 @@ fn check_increment(
 }
 
 ///|
-/// How many nanoseconds the day a date names lasts in a zone.
 fn day_length(tz : Tz, date : @moondate.Date) -> Int64 {
   (
     instant_compatible(tz, date.plus_days(1), @moondate.midnight) -
@@ -492,8 +172,6 @@ fn day_length(tz : Tz, date : @moondate.Date) -> Int64 {
 }
 
 ///|
-/// [`round`] without the two checks: the increments a text form uses are one, and
-/// a day of no length is not a day any zone has.
 fn ZonedDateTime::rounded(
   self : ZonedDateTime,
   smallest_unit~ : @moondate.TimeUnit,
@@ -501,8 +179,6 @@ fn ZonedDateTime::rounded(
   rounding~ : @moondate.Rounding,
 ) -> ZonedDateTime {
   if rank(smallest_unit) >= 7 {
-    // A value is not rounded to a week, a month or a year: those are lengths a
-    // calendar gives a reading, not steps an instant can be moved by.
     return self
   }
   if smallest_unit == Days {
@@ -525,11 +201,6 @@ fn ZonedDateTime::rounded(
 }
 
 ///|
-/// The instant moved to the nearest multiple of `step` nanoseconds.
-///
-/// The reading is what is rounded, not the count of seconds since 1970: an hour
-/// is the top of the hour on the clock the zone shows, so a zone an hour off
-/// Greenwich rounds to a different instant than UTC does for the same reading.
 fn ZonedDateTime::snap(
   self : ZonedDateTime,
   step : Int64,
@@ -565,7 +236,6 @@ fn ZonedDateTime::snap(
 }
 
 ///|
-/// `n` divided by `d`, rounded down, so the remainder is never negative.
 fn floor_div(n : Int64, d : Int64) -> Int64 {
   let q = n / d
   if n % d < 0L {
@@ -573,4 +243,42 @@ fn floor_div(n : Int64, d : Int64) -> Int64 {
   } else {
     q
   }
+}
+
+///|
+fn carried(
+  origin : Origin,
+  sign : Int32,
+  length : @moondate.Period,
+  destination : Int64,
+  unit : @moondate.TimeUnit,
+  largest : @moondate.TimeUnit,
+) -> @moondate.Period raise Refused {
+  let mut length = length
+  let mut step = rank(if rank(unit) < rank(Days) { Days } else { unit }) + 1
+  let top = rank(largest)
+  while step <= top {
+    let bigger = unit_at(step)
+    if bigger != Weeks || largest == Weeks {
+      let taller = with_field(
+        below(length, bigger),
+        bigger,
+        field_of(length, bigger) + sign.to_int64(),
+      )
+      let lands = lands_at(origin, taller)
+      let towards = if destination > lands {
+        1
+      } else if destination < lands {
+        -1
+      } else {
+        0
+      }
+      if towards != 0 && towards != sign {
+        break
+      }
+      length = taller
+    }
+    step = step + 1
+  }
+  length
 }

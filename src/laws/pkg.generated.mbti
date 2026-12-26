@@ -2,6 +2,22 @@
 package "moonbitstack/moondate/laws"
 
 // Values
+pub fn law_allen_converse_involution(Int64, Int64, Int64, Int64) -> Bool
+
+pub fn law_hinnant_civil_days_bijection(Int32, Int32, Int32) -> Bool
+
+pub fn law_hinnant_era_bijection(Int32, Int32) -> Bool
+
+pub fn law_hinnant_month_bijection(Int32, Int32) -> Bool
+
+pub fn law_hinnant_yoe_bijection(Int32, Int32) -> Bool
+
+pub fn law_local_time_trichotomy(Int64, Int64, Int64, Int64) -> Bool
+
+pub fn law_round_increment_idempotent_monotonic(Int64, Int64) -> Bool
+
+pub fn law_tai_leap_offset_monotonic(Int64, Int64) -> Bool
+
 pub fn law_weekday_bounds(Int32) -> Bool
 
 pub fn law_weekday_period_seven(Int32) -> Bool

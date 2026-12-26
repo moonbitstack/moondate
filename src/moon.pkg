@@ -8,3 +8,10 @@
 // shapes TOML 1.0.0 names (https://toml.io/en/v1.0.0#offset-date-time), HTTP's
 // IMF-fixdate (RFC 9110 §5.6.7) and ASN.1's UTCTime and GeneralizedTime
 // (ITU-T X.680 §47).
+import {
+  "moonbitstack/moonknob",
+}
+
+import {
+  "moonbitlang/core/json",
+} for "test"

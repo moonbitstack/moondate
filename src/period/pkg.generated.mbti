@@ -1,0 +1,62 @@
+// Generated file, DON'T EDIT IT
+package "moonbitstack/moondate/period"
+
+import {
+  "moonbitstack/moondate",
+}
+
+// Values
+pub fn abs(@moondate.Period) -> @moondate.Period
+
+pub fn add(@moondate.Date, @moondate.Period, overflow? : @moondate.Overflow) -> @moondate.Date raise @moondate.Refused
+
+pub fn add_moment(@moondate.Moment, @moondate.Period, overflow? : @moondate.Overflow) -> @moondate.Moment raise @moondate.Refused
+
+pub fn add_months(@moondate.Date, Int32, overflow? : @moondate.Overflow) -> @moondate.Date raise @moondate.Refused
+
+pub fn compare(@moondate.Period, @moondate.Period, start? : @moondate.Date) -> Int32 raise @moondate.Refused
+
+pub fn format(@moondate.Period) -> String
+
+pub fn from_span(@moondate.Span) -> @moondate.Period
+
+pub fn neg(@moondate.Period) -> @moondate.Period
+
+pub fn new(years? : Int64, months? : Int64, weeks? : Int64, days? : Int64, hours? : Int64, minutes? : Int64, seconds? : Int64, millis? : Int64, micros? : Int64, nanos? : Int64) -> @moondate.Period
+
+pub fn of(@moondate.TimeUnit, Int64) -> @moondate.Period
+
+pub fn parse(StringView) -> @moondate.Period raise @moondate.Refused
+
+pub fn round(@moondate.Period, smallest_unit~ : @moondate.TimeUnit, increment? : Int64, rounding? : @moondate.Rounding, start? : @moondate.Date) -> @moondate.Period raise @moondate.Refused
+
+pub fn round_increment(Int64, Int64, @moondate.Rounding) -> Int64
+
+pub fn scale(@moondate.Period, Int64) -> @moondate.Period
+
+pub fn since(@moondate.Date, @moondate.Date, largest_unit? : @moondate.TimeUnit) -> @moondate.Period
+
+pub fn subtract(@moondate.Date, @moondate.Period, overflow? : @moondate.Overflow) -> @moondate.Date raise @moondate.Refused
+
+pub fn subtract_moment(@moondate.Moment, @moondate.Period, overflow? : @moondate.Overflow) -> @moondate.Moment raise @moondate.Refused
+
+pub fn total(@moondate.Period, unit~ : @moondate.TimeUnit, start? : @moondate.Date) -> Double raise @moondate.Refused
+
+pub fn until(@moondate.Date, @moondate.Date, largest_unit? : @moondate.TimeUnit) -> @moondate.Period
+
+pub let zero : @moondate.Period
+
+// Errors
+
+// Types and methods
+
+// Type aliases
+pub using @moondate {type Overflow}
+
+pub using @moondate {type Period}
+
+pub using @moondate {type Rounding}
+
+pub using @moondate {type TimeUnit}
+
+// Traits

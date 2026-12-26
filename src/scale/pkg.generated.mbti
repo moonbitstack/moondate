@@ -1,0 +1,206 @@
+// Generated file, DON'T EDIT IT
+package "moonbitstack/moondate/scale"
+
+import {
+  "moonbitlang/core/debug",
+  "moonbitlang/core/json",
+  "moonbitstack/moondate",
+}
+
+// Values
+pub let builtin_leaps : LeapTable
+
+pub let gps_epoch_tai : Int64
+
+pub let gps_epoch_unix : Int64
+
+pub let gps_tai_offset_seconds : Int64
+
+pub let tt_tai_offset_nanos : Int32
+
+pub let tt_tai_offset_seconds : Int64
+
+pub let unix_epoch_jdn : Int64
+
+pub let unix_epoch_mjd : Int64
+
+// Errors
+
+// Types and methods
+#derive(Compare, Eq, Hash, @debug.Debug, @json.FromJson, @json.ToJson)
+pub(all) struct GpsTime {
+  seconds : Int64
+  nanos : Int32
+}
+pub fn GpsTime::compare(Self, Self) -> Int32
+pub fn GpsTime::equal(Self, Self) -> Bool
+pub fn GpsTime::from_instant(@moondate.Instant, leaps? : LeapTable) -> Self
+pub fn GpsTime::from_json(@json.Json, @json.DecodeContext) -> Self raise @json.JsonDecodeError
+pub fn GpsTime::from_tai(TaiInstant) -> Self
+pub fn GpsTime::from_week_tow(Int32, Int32, nanos? : Int32) -> Self
+pub fn GpsTime::ge(Self, Self) -> Bool
+pub fn GpsTime::gt(Self, Self) -> Bool
+pub fn GpsTime::hash(Self) -> Int32
+pub fn GpsTime::hash_combine(Self, Hasher) -> Unit
+pub fn GpsTime::le(Self, Self) -> Bool
+pub fn GpsTime::lt(Self, Self) -> Bool
+pub fn GpsTime::new(Int64, nanos? : Int32) -> Self
+pub fn GpsTime::not_equal(Self, Self) -> Bool
+pub fn GpsTime::output(Self, &Logger) -> Unit
+pub fn GpsTime::to_instant(Self, leaps? : LeapTable) -> @moondate.Instant
+pub fn GpsTime::to_json(Self) -> @json.Json
+pub fn GpsTime::to_repr(Self) -> @debug.Repr
+pub fn GpsTime::to_string(Self) -> String
+pub fn GpsTime::to_tai(Self) -> TaiInstant
+pub fn GpsTime::week_and_tow(Self) -> (Int32, Int32, Int32)
+pub impl Show for GpsTime
+
+#derive(Compare, Eq, Hash, @debug.Debug, @json.FromJson, @json.ToJson)
+pub(all) struct JulianDate {
+  day : Int64
+  nanos : Int64
+}
+pub fn JulianDate::compare(Self, Self) -> Int32
+pub fn JulianDate::equal(Self, Self) -> Bool
+pub fn JulianDate::from_instant(@moondate.Instant) -> Self
+pub fn JulianDate::from_json(@json.Json, @json.DecodeContext) -> Self raise @json.JsonDecodeError
+pub fn JulianDate::from_tai(TaiInstant) -> Self
+pub fn JulianDate::from_tt(TerrestrialTime) -> Self
+pub fn JulianDate::ge(Self, Self) -> Bool
+pub fn JulianDate::gt(Self, Self) -> Bool
+pub fn JulianDate::hash(Self) -> Int32
+pub fn JulianDate::hash_combine(Self, Hasher) -> Unit
+pub fn JulianDate::le(Self, Self) -> Bool
+pub fn JulianDate::lt(Self, Self) -> Bool
+pub fn JulianDate::new(Int64, nanos? : Int64) -> Self
+pub fn JulianDate::not_equal(Self, Self) -> Bool
+pub fn JulianDate::output(Self, &Logger) -> Unit
+pub fn JulianDate::to_double(Self) -> Double
+pub fn JulianDate::to_instant(Self) -> @moondate.Instant
+pub fn JulianDate::to_json(Self) -> @json.Json
+pub fn JulianDate::to_mjd(Self) -> ModifiedJulianDate
+pub fn JulianDate::to_pair(Self) -> (Double, Double)
+pub fn JulianDate::to_repr(Self) -> @debug.Repr
+pub fn JulianDate::to_string(Self) -> String
+pub fn JulianDate::to_tai(Self) -> TaiInstant
+pub fn JulianDate::to_tt(Self) -> TerrestrialTime
+pub impl Show for JulianDate
+
+#derive(Compare, Eq, Hash, @debug.Debug, @json.FromJson, @json.ToJson)
+pub(all) struct LeapEntry {
+  utc_epoch : Int64
+  tai_minus_utc : Int32
+}
+pub fn LeapEntry::compare(Self, Self) -> Int32
+pub fn LeapEntry::equal(Self, Self) -> Bool
+pub fn LeapEntry::from_json(@json.Json, @json.DecodeContext) -> Self raise @json.JsonDecodeError
+pub fn LeapEntry::ge(Self, Self) -> Bool
+pub fn LeapEntry::gt(Self, Self) -> Bool
+pub fn LeapEntry::hash(Self) -> Int32
+pub fn LeapEntry::hash_combine(Self, Hasher) -> Unit
+pub fn LeapEntry::le(Self, Self) -> Bool
+pub fn LeapEntry::lt(Self, Self) -> Bool
+pub fn LeapEntry::not_equal(Self, Self) -> Bool
+pub fn LeapEntry::to_json(Self) -> @json.Json
+pub fn LeapEntry::to_repr(Self) -> @debug.Repr
+
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
+pub(all) struct LeapTable {
+  entries : Array[LeapEntry]
+}
+pub fn LeapTable::builtin() -> Self
+pub fn LeapTable::equal(Self, Self) -> Bool
+pub fn LeapTable::from_entries(Array[LeapEntry]) -> Self raise @moondate.Refused
+pub fn LeapTable::from_json(@json.Json, @json.DecodeContext) -> Self raise @json.JsonDecodeError
+pub fn LeapTable::is_leap_second(Self, @moondate.Date, @moondate.Time) -> Bool
+pub fn LeapTable::next_leap_after(Self, Int64) -> LeapEntry?
+pub fn LeapTable::not_equal(Self, Self) -> Bool
+pub fn LeapTable::offset_at_tai(Self, Int64) -> (Int32, Bool)
+pub fn LeapTable::offset_at_utc(Self, Int64) -> Int32
+pub fn LeapTable::to_json(Self) -> @json.Json
+pub fn LeapTable::to_repr(Self) -> @debug.Repr
+
+#derive(Compare, Eq, Hash, @debug.Debug, @json.FromJson, @json.ToJson)
+pub(all) struct ModifiedJulianDate {
+  day : Int64
+  nanos : Int64
+}
+pub fn ModifiedJulianDate::compare(Self, Self) -> Int32
+pub fn ModifiedJulianDate::equal(Self, Self) -> Bool
+pub fn ModifiedJulianDate::from_instant(@moondate.Instant) -> Self
+pub fn ModifiedJulianDate::from_json(@json.Json, @json.DecodeContext) -> Self raise @json.JsonDecodeError
+pub fn ModifiedJulianDate::ge(Self, Self) -> Bool
+pub fn ModifiedJulianDate::gt(Self, Self) -> Bool
+pub fn ModifiedJulianDate::hash(Self) -> Int32
+pub fn ModifiedJulianDate::hash_combine(Self, Hasher) -> Unit
+pub fn ModifiedJulianDate::le(Self, Self) -> Bool
+pub fn ModifiedJulianDate::lt(Self, Self) -> Bool
+pub fn ModifiedJulianDate::new(Int64, nanos? : Int64) -> Self
+pub fn ModifiedJulianDate::not_equal(Self, Self) -> Bool
+pub fn ModifiedJulianDate::output(Self, &Logger) -> Unit
+pub fn ModifiedJulianDate::to_double(Self) -> Double
+pub fn ModifiedJulianDate::to_instant(Self) -> @moondate.Instant
+pub fn ModifiedJulianDate::to_jd(Self) -> JulianDate
+pub fn ModifiedJulianDate::to_json(Self) -> @json.Json
+pub fn ModifiedJulianDate::to_repr(Self) -> @debug.Repr
+pub fn ModifiedJulianDate::to_string(Self) -> String
+pub impl Show for ModifiedJulianDate
+
+#derive(Compare, Eq, Hash, @debug.Debug, @json.FromJson, @json.ToJson)
+pub(all) struct TaiInstant {
+  seconds : Int64
+  nanos : Int32
+}
+pub fn TaiInstant::compare(Self, Self) -> Int32
+pub fn TaiInstant::diff(Self, Self) -> @moondate.Span raise @moondate.Refused
+pub fn TaiInstant::equal(Self, Self) -> Bool
+pub fn TaiInstant::from_instant(@moondate.Instant, leaps? : LeapTable) -> Self
+pub fn TaiInstant::from_json(@json.Json, @json.DecodeContext) -> Self raise @json.JsonDecodeError
+pub fn TaiInstant::from_moment(@moondate.Moment, leaps? : LeapTable) -> Self raise @moondate.Refused
+pub fn TaiInstant::ge(Self, Self) -> Bool
+pub fn TaiInstant::gt(Self, Self) -> Bool
+pub fn TaiInstant::hash(Self) -> Int32
+pub fn TaiInstant::hash_combine(Self, Hasher) -> Unit
+pub fn TaiInstant::le(Self, Self) -> Bool
+pub fn TaiInstant::lt(Self, Self) -> Bool
+pub fn TaiInstant::new(Int64, nanos? : Int32) -> Self
+pub fn TaiInstant::not_equal(Self, Self) -> Bool
+pub fn TaiInstant::output(Self, &Logger) -> Unit
+pub fn TaiInstant::plus(Self, @moondate.Span) -> Self
+pub fn TaiInstant::to_instant(Self, leaps? : LeapTable) -> @moondate.Instant
+pub fn TaiInstant::to_json(Self) -> @json.Json
+pub fn TaiInstant::to_moment(Self, leaps? : LeapTable) -> @moondate.Moment
+pub fn TaiInstant::to_repr(Self) -> @debug.Repr
+pub fn TaiInstant::to_string(Self) -> String
+pub impl Show for TaiInstant
+
+#derive(Compare, Eq, Hash, @debug.Debug, @json.FromJson, @json.ToJson)
+pub(all) struct TerrestrialTime {
+  seconds : Int64
+  nanos : Int32
+}
+pub fn TerrestrialTime::compare(Self, Self) -> Int32
+pub fn TerrestrialTime::equal(Self, Self) -> Bool
+pub fn TerrestrialTime::from_gps(GpsTime) -> Self
+pub fn TerrestrialTime::from_instant(@moondate.Instant, leaps? : LeapTable) -> Self
+pub fn TerrestrialTime::from_json(@json.Json, @json.DecodeContext) -> Self raise @json.JsonDecodeError
+pub fn TerrestrialTime::from_tai(TaiInstant) -> Self
+pub fn TerrestrialTime::ge(Self, Self) -> Bool
+pub fn TerrestrialTime::gt(Self, Self) -> Bool
+pub fn TerrestrialTime::hash(Self) -> Int32
+pub fn TerrestrialTime::hash_combine(Self, Hasher) -> Unit
+pub fn TerrestrialTime::le(Self, Self) -> Bool
+pub fn TerrestrialTime::lt(Self, Self) -> Bool
+pub fn TerrestrialTime::not_equal(Self, Self) -> Bool
+pub fn TerrestrialTime::output(Self, &Logger) -> Unit
+pub fn TerrestrialTime::to_gps(Self) -> GpsTime
+pub fn TerrestrialTime::to_instant(Self, leaps? : LeapTable) -> @moondate.Instant
+pub fn TerrestrialTime::to_json(Self) -> @json.Json
+pub fn TerrestrialTime::to_repr(Self) -> @debug.Repr
+pub fn TerrestrialTime::to_string(Self) -> String
+pub fn TerrestrialTime::to_tai(Self) -> TaiInstant
+pub impl Show for TerrestrialTime
+
+// Type aliases
+
+// Traits
