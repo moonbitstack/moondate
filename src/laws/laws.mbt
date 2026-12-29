@@ -345,3 +345,33 @@ pub fn law_allen_converse_involution(
   }
   ab >= 0 && ab <= 12 && ab == 12 - ba
 }
+
+///|
+/// RFC 5545 §3.1 UTF-8 codepoint-safe folding keeps every emitted line within
+/// 75 octets without splitting a multi-byte character (`w ∈ {1, 2, 3, 4}`).
+pub fn law_ical_fold_utf8_octet_bound(
+  cur : Int32,
+  w : Int32,
+) -> Bool where {
+  proof_require: cur >= 0 && cur <= 75 && (w == 1 || w == 2 || w == 3 || w == 4),
+  proof_ensure: res => res == true,
+} {
+  let limit = 75
+  let wrapped = cur > 0 && cur + w > limit
+  let next_col = if wrapped { 1 + w } else { cur + w }
+  next_col >= w && next_col <= limit
+}
+
+///|
+/// Clamping JSCalendar `percentComplete` always yields a value in `[0, 100]`
+/// and is idempotent on every integer.
+pub fn law_jscal_percent_progress_bounds(
+  p : Int32,
+) -> Bool where {
+  proof_require: p >= -1000000 && p <= 1000000,
+  proof_ensure: res => res == true,
+} {
+  let c1 = if p < 0 { 0 } else if p > 100 { 100 } else { p }
+  let c2 = if c1 < 0 { 0 } else if c1 > 100 { 100 } else { c1 }
+  c1 >= 0 && c1 <= 100 && c1 == c2 && ((p < 0 || p > 100) || c1 == p)
+}

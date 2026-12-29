@@ -1,6 +1,6 @@
 name = "moonbitstack/moondate"
 
-version = "0.5.0"
+version = "0.6.0"
 
 readme = "README.md"
 
@@ -36,6 +36,8 @@ keywords = [
   "rfc7529",
   "rrule",
   "icalendar",
+  "jscalendar",
+  "rfc8984",
   "recurrence",
   "temporal",
   "zoneddatetime",

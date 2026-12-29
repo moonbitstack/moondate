@@ -26,7 +26,9 @@ moon add moonbitstack/moondate
 | zones | `moonbitstack/moondate/zone` | `Tz`, `ZonedDateTime`, `TzSource`, `MemoryTzSource`, `Rule`, `Local`, `Fold`, `OffsetPolicy`, `Reading` |
 | the database | `moonbitstack/moondate/tzdata` | `source`, `load`, `find`, `zones`, `links`, `release` |
 | the machine's zones | `moonbitstack/moondate/zoneinfo` | `Loader`, `SystemTzSource`, `open`, `named`, `system`, `directory` |
-| formal laws | `moonbitstack/moondate/laws` | Z3-verified calendar, DST, rounding, TAI, and Allen invariants |
+| iCalendar | `moonbitstack/moondate/ical` | `Calendar`, `Event`, `Todo`, `Journal`, `FreeBusy`, `Alarm`, `Timezone`, `parse`, `to_ical`, `fold`, `unfold` (RFC 5545 / 7986) |
+| JSCalendar | `moonbitstack/moondate/jscal` | `JsObject`, `JsEvent`, `JsTask`, `JsGroup`, `PatchObject`, `parse`, `to_ical`, `from_ical` (RFC 8984) |
+| formal laws | `moonbitstack/moondate/laws` | Z3-verified calendar, DST, rounding, TAI, Allen, iCalendar folding, and JSCalendar invariants |
 
 `ZonedDateTime` is in `zone`: the value that keeps a `Tz` rather than one reading
 of it. `Period` is in the root package: a length in calendar units, which the
@@ -205,4 +207,9 @@ assert_eq(tai.seconds, 1483228837L)
 
 let cal = @interval.BusinessCalendar::new()
 assert_eq(cal.networkdays(@moondate.Date::new(2026, 1, 5), @moondate.Date::new(2026, 1, 9)), 5)
+
+let ics = @ical.parse("BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//Test//EN\r\nBEGIN:VTODO\r\nUID:t-1\r\nSUMMARY:Ship\r\nPERCENT-COMPLETE:80\r\nEND:VTODO\r\nEND:VCALENDAR\r\n")
+let js = @jscal.from_ical(ics)
+assert_eq(js.length(), 1)
+assert_eq(@jscal.to_ical(js).components.length(), 1)
 ```

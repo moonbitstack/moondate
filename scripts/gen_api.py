@@ -716,6 +716,8 @@ def main() -> None:
         ("cron", SRC / "cron"),
         ("rrule", SRC / "rrule"),
         ("interval", SRC / "interval"),
+        ("ical", SRC / "ical"),
+        ("jscal", SRC / "jscal"),
         ("laws", SRC / "laws"),
     ]
     packages: list[tuple[str, dict]] = []

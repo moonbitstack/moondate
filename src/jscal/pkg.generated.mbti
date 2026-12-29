@@ -1,0 +1,263 @@
+// Generated file, DON'T EDIT IT
+package "moonbitstack/moondate/jscal"
+
+import {
+  "moonbitlang/core/debug",
+  "moonbitlang/core/json",
+  "moonbitstack/moondate/ical",
+}
+
+// Values
+pub fn apply_patch(@json.Json, PatchObject) -> @json.Json raise Refused
+
+pub fn clamp_percent(Int32) -> Int32
+
+pub fn escape_pointer(StringView) -> String
+
+pub fn from_ical(@ical.Calendar) -> Array[JsObject] raise Refused
+
+pub fn parse(StringView) -> JsObject raise Refused
+
+pub fn split_pointer(StringView) -> Array[String] raise Refused
+
+pub fn to_ical(Array[JsObject], prodid? : String) -> @ical.Calendar raise Refused
+
+pub fn unescape_pointer(StringView) -> String
+
+// Errors
+#derive(Eq, @debug.Debug)
+pub(all) suberror Refused {
+  Malformed(String)
+  BadPatch(String)
+  BadType(String)
+  BadValue(String)
+  Convert(@ical.Refused)
+}
+pub fn Refused::equal(Self, Self) -> Bool
+pub fn Refused::not_equal(Self, Self) -> Bool
+pub fn Refused::output(Self, &Logger) -> Unit
+pub fn Refused::to_repr(Self) -> @debug.Repr
+pub fn Refused::to_string(Self) -> String
+pub impl Show for Refused
+
+// Types and methods
+#derive(Eq, @debug.Debug)
+pub(all) struct Alert {
+  trigger : String
+  action : String
+  description : String?
+  related_to : Map[String, Relation]
+}
+pub fn Alert::equal(Self, Self) -> Bool
+pub fn Alert::not_equal(Self, Self) -> Bool
+pub fn Alert::to_repr(Self) -> @debug.Repr
+
+#derive(Eq, @debug.Debug)
+pub(all) enum FreeBusyStatus {
+  Free
+  Busy
+  Custom(String)
+}
+pub fn FreeBusyStatus::equal(Self, Self) -> Bool
+pub fn FreeBusyStatus::not_equal(Self, Self) -> Bool
+pub fn FreeBusyStatus::to_repr(Self) -> @debug.Repr
+
+#derive(Eq, @debug.Debug)
+pub(all) struct JsEvent {
+  uid : String
+  title : String?
+  description : String?
+  start : String?
+  duration : String?
+  time_zone : String?
+  status : Status?
+  privacy : Privacy?
+  free_busy_status : FreeBusyStatus?
+  priority : Int32?
+  categories : Array[String]
+  color : String?
+  recurrence_rules : Array[String]
+  excluded_recurrence_rules : Array[String]
+  recurrence_overrides : Map[String, PatchObject]
+  locations : Map[String, Location]
+  virtual_locations : Map[String, VirtualLocation]
+  participants : Map[String, Participant]
+  alerts : Map[String, Alert]
+  links : Map[String, Link]
+  extra : Map[String, @json.Json]
+}
+pub fn JsEvent::equal(Self, Self) -> Bool
+pub fn JsEvent::new(String, title? : String, description? : String, start? : String, duration? : String, time_zone? : String, status? : Status, privacy? : Privacy, free_busy_status? : FreeBusyStatus, priority? : Int32, categories? : Array[String], color? : String, recurrence_rules? : Array[String], excluded_recurrence_rules? : Array[String], recurrence_overrides? : Map[String, PatchObject], locations? : Map[String, Location], virtual_locations? : Map[String, VirtualLocation], participants? : Map[String, Participant], alerts? : Map[String, Alert], links? : Map[String, Link], extra? : Map[String, @json.Json]) -> Self
+pub fn JsEvent::not_equal(Self, Self) -> Bool
+pub fn JsEvent::to_repr(Self) -> @debug.Repr
+
+#derive(Eq, @debug.Debug)
+pub(all) struct JsGroup {
+  uid : String
+  title : String?
+  description : String?
+  entries : Array[JsObject]
+  source : String?
+  extra : Map[String, @json.Json]
+}
+pub fn JsGroup::equal(Self, Self) -> Bool
+pub fn JsGroup::not_equal(Self, Self) -> Bool
+pub fn JsGroup::to_repr(Self) -> @debug.Repr
+
+#derive(Eq, @debug.Debug)
+pub(all) enum JsObject {
+  Event(JsEvent)
+  Task(JsTask)
+  Group(JsGroup)
+}
+pub fn JsObject::equal(Self, Self) -> Bool
+pub fn JsObject::from_json_value(@json.Json) -> Self raise Refused
+pub fn JsObject::not_equal(Self, Self) -> Bool
+pub fn JsObject::to_json(Self) -> @json.Json
+pub fn JsObject::to_json_string(Self) -> String
+pub fn JsObject::to_repr(Self) -> @debug.Repr
+pub impl @json.FromJson for JsObject
+pub impl @json.ToJson for JsObject
+
+#derive(Eq, @debug.Debug)
+pub(all) struct JsTask {
+  uid : String
+  title : String?
+  description : String?
+  start : String?
+  due : String?
+  duration : String?
+  estimated_duration : String?
+  time_zone : String?
+  status : Status?
+  privacy : Privacy?
+  free_busy_status : FreeBusyStatus?
+  priority : Int32?
+  percent_complete : Int32?
+  progress : String?
+  categories : Array[String]
+  color : String?
+  recurrence_rules : Array[String]
+  excluded_recurrence_rules : Array[String]
+  recurrence_overrides : Map[String, PatchObject]
+  locations : Map[String, Location]
+  virtual_locations : Map[String, VirtualLocation]
+  participants : Map[String, Participant]
+  alerts : Map[String, Alert]
+  links : Map[String, Link]
+  extra : Map[String, @json.Json]
+}
+pub fn JsTask::equal(Self, Self) -> Bool
+pub fn JsTask::new(String, title? : String, description? : String, start? : String, due? : String, duration? : String, estimated_duration? : String, time_zone? : String, status? : Status, privacy? : Privacy, free_busy_status? : FreeBusyStatus, priority? : Int32, percent_complete? : Int32, progress? : String, categories? : Array[String], color? : String, recurrence_rules? : Array[String], excluded_recurrence_rules? : Array[String], recurrence_overrides? : Map[String, PatchObject], locations? : Map[String, Location], virtual_locations? : Map[String, VirtualLocation], participants? : Map[String, Participant], alerts? : Map[String, Alert], links? : Map[String, Link], extra? : Map[String, @json.Json]) -> Self
+pub fn JsTask::not_equal(Self, Self) -> Bool
+pub fn JsTask::to_repr(Self) -> @debug.Repr
+
+#derive(Eq, @debug.Debug)
+pub(all) struct Link {
+  href : String
+  content_type : String?
+  title : String?
+  rel : String?
+}
+pub fn Link::equal(Self, Self) -> Bool
+pub fn Link::not_equal(Self, Self) -> Bool
+pub fn Link::to_repr(Self) -> @debug.Repr
+
+#derive(Eq, @debug.Debug)
+pub(all) struct Location {
+  name : String?
+  description : String?
+  coordinates : String?
+  time_zone : String?
+}
+pub fn Location::equal(Self, Self) -> Bool
+pub fn Location::new(name? : String, description? : String, coordinates? : String, time_zone? : String) -> Self
+pub fn Location::not_equal(Self, Self) -> Bool
+pub fn Location::to_repr(Self) -> @debug.Repr
+
+#derive(Eq, @debug.Debug)
+pub(all) struct Participant {
+  name : String?
+  email : String?
+  kind : String?
+  roles : Array[String]
+  participation_status : String?
+  rsvp : Bool?
+}
+pub fn Participant::equal(Self, Self) -> Bool
+pub fn Participant::not_equal(Self, Self) -> Bool
+pub fn Participant::to_repr(Self) -> @debug.Repr
+
+#derive(Eq, @debug.Debug)
+pub(all) struct PatchObject {
+  patches : Map[String, @json.Json]
+}
+pub fn PatchObject::equal(Self, Self) -> Bool
+pub fn PatchObject::new(patches? : Map[String, @json.Json]) -> Self
+pub fn PatchObject::not_equal(Self, Self) -> Bool
+pub fn PatchObject::to_repr(Self) -> @debug.Repr
+
+#derive(Eq, @debug.Debug)
+pub(all) enum Privacy {
+  Public
+  Private
+  Secret
+  Custom(String)
+}
+pub fn Privacy::equal(Self, Self) -> Bool
+pub fn Privacy::not_equal(Self, Self) -> Bool
+pub fn Privacy::to_repr(Self) -> @debug.Repr
+
+#derive(Eq, @debug.Debug)
+pub(all) enum Relation {
+  First
+  Next
+  Child
+  Parent
+  Custom(String)
+}
+pub fn Relation::equal(Self, Self) -> Bool
+pub fn Relation::not_equal(Self, Self) -> Bool
+pub fn Relation::to_repr(Self) -> @debug.Repr
+
+#derive(Eq, @debug.Debug)
+pub(all) enum Status {
+  Tentative
+  Confirmed
+  Cancelled
+  NeedsAction
+  InProcess
+  Completed
+  Failed
+  Custom(String)
+}
+pub fn Status::equal(Self, Self) -> Bool
+pub fn Status::not_equal(Self, Self) -> Bool
+pub fn Status::to_repr(Self) -> @debug.Repr
+
+#derive(Eq, @debug.Debug)
+pub(all) struct TimeZoneRule {
+  start : String
+  offset_from : String
+  offset_to : String
+  recurrence_rules : Array[String]
+  names : Array[String]
+}
+pub fn TimeZoneRule::equal(Self, Self) -> Bool
+pub fn TimeZoneRule::not_equal(Self, Self) -> Bool
+pub fn TimeZoneRule::to_repr(Self) -> @debug.Repr
+
+#derive(Eq, @debug.Debug)
+pub(all) struct VirtualLocation {
+  name : String?
+  description : String?
+  uri : String
+  features : Array[String]
+}
+pub fn VirtualLocation::equal(Self, Self) -> Bool
+pub fn VirtualLocation::not_equal(Self, Self) -> Bool
+pub fn VirtualLocation::to_repr(Self) -> @debug.Repr
+
+// Type aliases
+
+// Traits

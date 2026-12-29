@@ -1,0 +1,367 @@
+// Generated file, DON'T EDIT IT
+package "moonbitstack/moondate/ical"
+
+import {
+  "moonbitlang/core/debug",
+  "moonbitstack/moondate",
+  "moonbitstack/moondate/rrule",
+  "moonbitstack/moondate/zone",
+}
+
+// Values
+pub fn datetime_from_zoned(@zone.ZonedDateTime) -> ICalDateTime
+
+pub fn datetime_to_moment(ICalDateTime, tz? : @zone.Tz) -> @moondate.Moment raise Refused
+
+pub fn escape_param(StringView) -> String
+
+pub fn escape_text(StringView) -> String
+
+pub fn find_param(Array[Param], StringView) -> Param?
+
+pub fn fold(StringView, limit? : Int32) -> String
+
+pub fn fold_lines(Array[String], limit? : Int32) -> String
+
+pub fn format_bool(Bool) -> String
+
+pub fn format_date(@moondate.Date) -> String
+
+pub fn format_datetime(ICalDateTime) -> (String, String?)
+
+pub fn format_duration(@moondate.Period) -> String
+
+pub fn format_int(Int32) -> String
+
+pub fn format_param_value(StringView) -> String
+
+pub fn format_period(ICalDateTime, ICalPeriodEnd) -> String
+
+pub fn format_rrule(@rrule.RRule) -> String
+
+pub fn format_time(@moondate.Time, utc? : Bool) -> String
+
+pub fn join_list(Array[String]) -> String
+
+pub let max_line_octets : Int32
+
+pub fn param_value(Array[Param], StringView) -> String?
+
+pub fn parse(StringView, limits? : ParseLimits) -> Calendar raise Refused
+
+pub fn parse_bool(StringView) -> Bool raise Refused
+
+pub fn parse_date(StringView) -> @moondate.Date raise Refused
+
+pub fn parse_datetime(StringView, tzid? : String) -> ICalDateTime raise Refused
+
+pub fn parse_duration(StringView) -> @moondate.Period raise Refused
+
+pub fn parse_int(StringView) -> Int32 raise Refused
+
+pub fn parse_params(StringView) -> Array[Param] raise Refused
+
+pub fn parse_period(StringView) -> (ICalDateTime, ICalPeriodEnd) raise Refused
+
+pub fn parse_rrule(StringView) -> @rrule.RRule raise Refused
+
+pub fn parse_time(StringView) -> (@moondate.Time, Bool) raise Refused
+
+pub fn split_list(StringView) -> Array[String]
+
+pub fn unescape_param(StringView) -> String
+
+pub fn unescape_text(StringView) -> String
+
+pub fn unfold(StringView) -> Array[String]
+
+pub fn unfold_text(StringView) -> String
+
+pub fn utf8_len(Char) -> Int32
+
+// Errors
+#derive(Eq, @debug.Debug)
+pub(all) suberror Refused {
+  Malformed(String)
+  Unknown(String)
+  Limit(kind~ : String, got~ : Int32, max~ : Int32)
+  BadValue(String)
+}
+pub fn Refused::equal(Self, Self) -> Bool
+pub fn Refused::not_equal(Self, Self) -> Bool
+pub fn Refused::output(Self, &Logger) -> Unit
+pub fn Refused::to_repr(Self) -> @debug.Repr
+pub fn Refused::to_string(Self) -> String
+pub impl Show for Refused
+
+// Types and methods
+#derive(Eq, @debug.Debug)
+pub(all) struct Alarm {
+  action : String
+  trigger : String
+  description : String?
+  summary : String?
+  duration : String?
+  repeat : Int32?
+  props : Array[Property]
+}
+pub fn Alarm::equal(Self, Self) -> Bool
+pub fn Alarm::new(action? : String, trigger? : String, description? : String, summary? : String, duration? : String, repeat? : Int32, props? : Array[Property]) -> Self
+pub fn Alarm::not_equal(Self, Self) -> Bool
+pub fn Alarm::to_repr(Self) -> @debug.Repr
+
+#derive(Eq, @debug.Debug)
+pub(all) struct Calendar {
+  prodid : String
+  version : String
+  calscale : String?
+  method_ : String?
+  name : String?
+  description : String?
+  refresh_interval : String?
+  color : String?
+  uid : String?
+  props : Array[Property]
+  components : Array[Component]
+}
+pub fn Calendar::equal(Self, Self) -> Bool
+pub fn Calendar::new(prodid? : String, version? : String, calscale? : String, method_? : String, name? : String, description? : String, refresh_interval? : String, color? : String, uid? : String, props? : Array[Property], components? : Array[Component]) -> Self
+pub fn Calendar::not_equal(Self, Self) -> Bool
+pub fn Calendar::to_ical(Self, limit? : Int32) -> String
+pub fn Calendar::to_repr(Self) -> @debug.Repr
+
+#derive(Eq, @debug.Debug)
+pub(all) enum Component {
+  Event(Event)
+  Todo(Todo)
+  Journal(Journal)
+  FreeBusy(FreeBusy)
+  Timezone(Timezone)
+  Alarm(Alarm)
+  Raw(RawComp)
+}
+pub fn Component::equal(Self, Self) -> Bool
+pub fn Component::not_equal(Self, Self) -> Bool
+pub fn Component::to_repr(Self) -> @debug.Repr
+
+#derive(Eq, @debug.Debug)
+pub(all) struct Event {
+  uid : String
+  dtstamp : String?
+  dtstart : Property?
+  dtend : Property?
+  duration : String?
+  summary : String?
+  description : String?
+  location : String?
+  status : String?
+  transp : String?
+  class_ : String?
+  priority : Int32?
+  categories : Array[String]
+  organizer : Property?
+  attendees : Array[Property]
+  rrules : Array[String]
+  exrules : Array[String]
+  rdates : Array[Property]
+  exdates : Array[Property]
+  recurrence_id : Property?
+  alarms : Array[Alarm]
+  props : Array[Property]
+}
+pub fn Event::equal(Self, Self) -> Bool
+pub fn Event::new(String, dtstamp? : String, dtstart? : Property, dtend? : Property, duration? : String, summary? : String, description? : String, location? : String, status? : String, transp? : String, class_? : String, priority? : Int32, categories? : Array[String], organizer? : Property, attendees? : Array[Property], rrules? : Array[String], exrules? : Array[String], rdates? : Array[Property], exdates? : Array[Property], recurrence_id? : Property, alarms? : Array[Alarm], props? : Array[Property]) -> Self
+pub fn Event::not_equal(Self, Self) -> Bool
+pub fn Event::to_repr(Self) -> @debug.Repr
+
+#derive(Eq, @debug.Debug)
+pub(all) struct FreeBusy {
+  uid : String
+  dtstamp : String?
+  dtstart : Property?
+  dtend : Property?
+  organizer : Property?
+  attendees : Array[Property]
+  freebusy : Array[Property]
+  props : Array[Property]
+}
+pub fn FreeBusy::equal(Self, Self) -> Bool
+pub fn FreeBusy::new(String, dtstamp? : String, dtstart? : Property, dtend? : Property, organizer? : Property, attendees? : Array[Property], freebusy? : Array[Property], props? : Array[Property]) -> Self
+pub fn FreeBusy::not_equal(Self, Self) -> Bool
+pub fn FreeBusy::to_repr(Self) -> @debug.Repr
+
+#derive(Eq, @debug.Debug)
+pub(all) enum ICalDateTime {
+  DateOnly(@moondate.Date)
+  Floating(@moondate.Date, @moondate.Time)
+  Utc(@moondate.Instant)
+  Zoned(date~ : @moondate.Date, time~ : @moondate.Time, tzid~ : String)
+}
+pub fn ICalDateTime::equal(Self, Self) -> Bool
+pub fn ICalDateTime::not_equal(Self, Self) -> Bool
+pub fn ICalDateTime::to_repr(Self) -> @debug.Repr
+
+#derive(Eq, @debug.Debug)
+pub(all) enum ICalPeriodEnd {
+  End(ICalDateTime)
+  Span(@moondate.Period)
+}
+pub fn ICalPeriodEnd::equal(Self, Self) -> Bool
+pub fn ICalPeriodEnd::not_equal(Self, Self) -> Bool
+pub fn ICalPeriodEnd::to_repr(Self) -> @debug.Repr
+
+#derive(Eq, @debug.Debug)
+pub(all) struct Journal {
+  uid : String
+  dtstamp : String?
+  dtstart : Property?
+  summary : String?
+  description : String?
+  status : String?
+  class_ : String?
+  categories : Array[String]
+  organizer : Property?
+  attendees : Array[Property]
+  rrules : Array[String]
+  rdates : Array[Property]
+  exdates : Array[Property]
+  recurrence_id : Property?
+  props : Array[Property]
+}
+pub fn Journal::equal(Self, Self) -> Bool
+pub fn Journal::new(String, dtstamp? : String, dtstart? : Property, summary? : String, description? : String, status? : String, class_? : String, categories? : Array[String], organizer? : Property, attendees? : Array[Property], rrules? : Array[String], rdates? : Array[Property], exdates? : Array[Property], recurrence_id? : Property, props? : Array[Property]) -> Self
+pub fn Journal::not_equal(Self, Self) -> Bool
+pub fn Journal::to_repr(Self) -> @debug.Repr
+
+#derive(Eq, @debug.Debug)
+pub(all) struct Param {
+  name : String
+  values : Array[String]
+}
+pub fn Param::equal(Self, Self) -> Bool
+pub fn Param::first(Self) -> String?
+pub fn Param::format(Self) -> String
+pub fn Param::new(String, Array[String]) -> Self
+pub fn Param::not_equal(Self, Self) -> Bool
+pub fn Param::single(String, String) -> Self
+pub fn Param::to_repr(Self) -> @debug.Repr
+
+#derive(Eq, @debug.Debug)
+pub(all) struct ParseLimits {
+  max_depth : Int32
+  max_line_octets : Int32
+  max_props : Int32
+}
+pub fn ParseLimits::default() -> Self
+pub fn ParseLimits::equal(Self, Self) -> Bool
+pub fn ParseLimits::not_equal(Self, Self) -> Bool
+pub fn ParseLimits::to_repr(Self) -> @debug.Repr
+
+#derive(Eq, @debug.Debug)
+pub(all) struct Property {
+  name : String
+  params : Array[Param]
+  value : String
+}
+pub fn Property::equal(Self, Self) -> Bool
+pub fn Property::new(String, String, params? : Array[Param]) -> Self
+pub fn Property::not_equal(Self, Self) -> Bool
+pub fn Property::param(Self, StringView) -> String?
+pub fn Property::to_ical(Self, limit? : Int32) -> String
+pub fn Property::to_repr(Self) -> @debug.Repr
+
+#derive(Eq, @debug.Debug)
+pub(all) struct RawComp {
+  name : String
+  props : Array[Property]
+  sub : Array[RawComp]
+}
+pub fn RawComp::equal(Self, Self) -> Bool
+pub fn RawComp::not_equal(Self, Self) -> Bool
+pub fn RawComp::to_repr(Self) -> @debug.Repr
+
+#derive(Eq, @debug.Debug)
+pub(all) struct Timezone {
+  tzid : String
+  last_modified : String?
+  tzurl : String?
+  rules : Array[TzRule]
+  props : Array[Property]
+}
+pub fn Timezone::equal(Self, Self) -> Bool
+pub fn Timezone::new(String, last_modified? : String, tzurl? : String, rules? : Array[TzRule], props? : Array[Property]) -> Self
+pub fn Timezone::not_equal(Self, Self) -> Bool
+pub fn Timezone::to_repr(Self) -> @debug.Repr
+
+#derive(Eq, @debug.Debug)
+pub(all) struct Todo {
+  uid : String
+  dtstamp : String?
+  dtstart : Property?
+  due : Property?
+  completed : String?
+  duration : String?
+  summary : String?
+  description : String?
+  location : String?
+  status : String?
+  class_ : String?
+  priority : Int32?
+  percent_complete : Int32?
+  categories : Array[String]
+  organizer : Property?
+  attendees : Array[Property]
+  rrules : Array[String]
+  exrules : Array[String]
+  rdates : Array[Property]
+  exdates : Array[Property]
+  recurrence_id : Property?
+  alarms : Array[Alarm]
+  props : Array[Property]
+}
+pub fn Todo::equal(Self, Self) -> Bool
+pub fn Todo::new(String, dtstamp? : String, dtstart? : Property, due? : Property, completed? : String, duration? : String, summary? : String, description? : String, location? : String, status? : String, class_? : String, priority? : Int32, percent_complete? : Int32, categories? : Array[String], organizer? : Property, attendees? : Array[Property], rrules? : Array[String], exrules? : Array[String], rdates? : Array[Property], exdates? : Array[Property], recurrence_id? : Property, alarms? : Array[Alarm], props? : Array[Property]) -> Self
+pub fn Todo::not_equal(Self, Self) -> Bool
+pub fn Todo::to_repr(Self) -> @debug.Repr
+
+#derive(Eq, @debug.Debug)
+pub(all) struct TzRule {
+  kind : String
+  dtstart : String
+  tzoffsetfrom : String
+  tzoffsetto : String
+  tzname : Array[String]
+  rrules : Array[String]
+  rdates : Array[String]
+  props : Array[Property]
+}
+pub fn TzRule::equal(Self, Self) -> Bool
+pub fn TzRule::new(String, String, String, String, tzname? : Array[String], rrules? : Array[String], rdates? : Array[String], props? : Array[Property]) -> Self
+pub fn TzRule::not_equal(Self, Self) -> Bool
+pub fn TzRule::to_repr(Self) -> @debug.Repr
+
+#derive(Eq, @debug.Debug)
+pub(all) enum ValueKind {
+  Text
+  Date
+  DateTime
+  Duration
+  RRule
+  Period
+  Integer
+  Boolean
+  Uri
+  CalAddress
+  Binary
+  Float
+  Recur
+  UtcOffset
+  Other(String)
+}
+pub fn ValueKind::equal(Self, Self) -> Bool
+pub fn ValueKind::not_equal(Self, Self) -> Bool
+pub fn ValueKind::to_repr(Self) -> @debug.Repr
+
+// Type aliases
+
+// Traits

@@ -579,7 +579,7 @@ behind it, which specification the rule comes from.
 
 ## Extended packages and open seams
 
-Twelve library packages keep each concern isolated so lightweight consumers only
+Fourteen library packages keep each concern isolated so lightweight consumers only
 link what they need:
 
 | Package | Role |
@@ -595,7 +595,9 @@ link what they need:
 | `moonbitstack/moondate/cron` | 5/6-field Vixie & Quartz cron (`@daily`, `L`, `W`, `#`), `next`/`prev`, and DST-aware lazy `iter_from` |
 | `moonbitstack/moondate/rrule` | RFC 5545 & RFC 7529 `RRule` / `RRuleSet` (`BY*`, `BYSETPOS`, `WKST`, `RSCALE` + `SKIP`, `RDATE`/`EXDATE`, step-budget guard) |
 | `moonbitstack/moondate/interval` | Allen's 13 interval relations, canonical disjoint `IntervalSet`, open `HolidayCalendar`, and `BusinessCalendar` (`add_business_days`, `networkdays`) |
-| `moonbitstack/moondate/laws` | Z3-proved formal specifications for weekday arithmetic, Hinnant's bijection, DST trichotomy, rounding, TAI monotonicity, and Allen converse involution |
+| `moonbitstack/moondate/ical` | RFC 5545 / 7986 `iCalendar` (`VCALENDAR`, `VEVENT`, `VTODO`, `VJOURNAL`, `VFREEBUSY`, `VALARM`, `VTIMEZONE`, 75-octet UTF-8-safe folding, RFC 6868 params, lossless `X-` preservation) |
+| `moonbitstack/moondate/jscal` | RFC 8984 `JSCalendar` (`JsEvent`, `JsTask`, `JsGroup`, `PatchObject` JSON-Pointer overrides) and lossless bidirectional `to_ical` / `from_ical` conversion |
+| `moonbitstack/moondate/laws` | Z3-proved formal specifications for weekday arithmetic, Hinnant's bijection, DST trichotomy, rounding, TAI monotonicity, Allen converse involution, iCalendar folding, and JSCalendar progress bounds |
 
 ```moonbit
 let inst = @moondate.Instant::from_unix(1483228800L)
@@ -615,6 +617,11 @@ assert_eq(rule.all(start).map(z => z.date().to_string()), ["2024-11-05", "2025-1
 let a = @interval.Interval::half_open(@moondate.Instant::from_unix(0L), @moondate.Instant::from_unix(10L))
 let b = @interval.Interval::half_open(@moondate.Instant::from_unix(10L), @moondate.Instant::from_unix(20L))
 assert_eq(a.allen(b), @interval.Meets)
+
+let cal = @ical.parse("BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//Test//EN\r\nBEGIN:VEVENT\r\nUID:e-1\r\nSUMMARY:Review\r\nDTSTART:20261229T090000Z\r\nEND:VEVENT\r\nEND:VCALENDAR\r\n")
+let objs = @jscal.from_ical(cal)
+assert_eq(objs.length(), 1)
+assert_eq(@jscal.to_ical(objs).components.length(), 1)
 ```
 
 There is no `now()`. Reading the clock is I/O, this package has none, so a caller

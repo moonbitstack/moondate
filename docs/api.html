@@ -175,6 +175,48 @@
 <a href="#type-interval-NoHolidays">NoHolidays</a>
 </div>
 <div class="group">
+<div class="pkg">@ical</div>
+<a href="#type-ical-Alarm">Alarm</a>
+<a href="#type-ical-Calendar">Calendar</a>
+<a href="#type-ical-Component">Component</a>
+<a href="#type-ical-Event">Event</a>
+<a href="#type-ical-FreeBusy">FreeBusy</a>
+<a href="#type-ical-ICalDateTime">ICalDateTime</a>
+<a href="#type-ical-ICalPeriodEnd">ICalPeriodEnd</a>
+<a href="#type-ical-Journal">Journal</a>
+<a href="#type-ical-Param">Param</a>
+<a href="#type-ical-ParseLimits">ParseLimits</a>
+<a href="#type-ical-Property">Property</a>
+<a href="#type-ical-RawComp">RawComp</a>
+<a href="#type-ical-Timezone">Timezone</a>
+<a href="#type-ical-Todo">Todo</a>
+<a href="#type-ical-TzRule">TzRule</a>
+<a href="#type-ical-ValueKind">ValueKind</a>
+<a href="#err-ical-Refused">Refused</a>
+<a href="#fn-ical">Functions</a>
+<a href="#const-ical">Constants</a>
+</div>
+<div class="group">
+<div class="pkg">@jscal</div>
+<a href="#type-jscal-Alert">Alert</a>
+<a href="#type-jscal-FreeBusyStatus">FreeBusyStatus</a>
+<a href="#type-jscal-JsEvent">JsEvent</a>
+<a href="#type-jscal-JsGroup">JsGroup</a>
+<a href="#type-jscal-JsObject">JsObject</a>
+<a href="#type-jscal-JsTask">JsTask</a>
+<a href="#type-jscal-Link">Link</a>
+<a href="#type-jscal-Location">Location</a>
+<a href="#type-jscal-Participant">Participant</a>
+<a href="#type-jscal-PatchObject">PatchObject</a>
+<a href="#type-jscal-Privacy">Privacy</a>
+<a href="#type-jscal-Relation">Relation</a>
+<a href="#type-jscal-Status">Status</a>
+<a href="#type-jscal-TimeZoneRule">TimeZoneRule</a>
+<a href="#type-jscal-VirtualLocation">VirtualLocation</a>
+<a href="#err-jscal-Refused">Refused</a>
+<a href="#fn-jscal">Functions</a>
+</div>
+<div class="group">
 <div class="pkg">@laws</div>
 <a href="#fn-laws">Functions</a>
 </div>
@@ -5831,6 +5873,1171 @@
 </div>
 </section>
 </section>
+<section class="api-pkg" id="pkg-ical">
+<header>
+<h2><span class="mono">@ical</span></h2>
+<div class="imp">import { "moonbitstack/moondate/ical" }</div>
+</header>
+<div class="api-cat"><h3>Types</h3></div>
+<section class="api-type" id="type-ical-Alarm">
+<div class="type-head"><h3>Alarm</h3><span class="kind">struct</span></div>
+<div class="sig"><span class="kw">pub</span>(all) <span class="kw">struct</span> <span class="name">Alarm</span></div>
+<div class="doc"><p><code>VALARM</code> component.</p></div>
+<ul class="members"><li><b>action</b> : <span class="pt">String</span></li><li><b>trigger</b> : <span class="pt">String</span></li><li><b>description</b> : <span class="pt">String?</span></li><li><b>summary</b> : <span class="pt">String?</span></li><li><b>duration</b> : <span class="pt">String?</span></li><li><b>repeat</b> : <span class="pt">Int32?</span></li><li><b>props</b> : <span class="pt">Array[Property]</span></li></ul>
+<div class="method-list"><div class="mlabel">Methods</div>
+<article class="api-item" id="m-ical-Alarm-new">
+<div class="sig"><span class="kw">pub</span> <span class="kw">fn</span> <span class="name">Alarm::new</span>(action? : String, trigger? : String, description? : String, summary? : String, duration? : String, repeat? : Int32, props? : Array[Property]) -&gt; Self</div>
+<div class="doc"><p>Creates a new <code>VALARM</code> component with the given action and optional trigger.</p></div>
+<div class="params"><span class="p"><b>action~</b> <span class="pt">String</span> <span class="d">= …</span></span><span class="p"><b>trigger~</b> <span class="pt">String</span> <span class="d">= …</span></span><span class="p"><b>description?</b> <span class="pt">String</span></span><span class="p"><b>summary?</b> <span class="pt">String</span></span><span class="p"><b>duration?</b> <span class="pt">String</span></span><span class="p"><b>repeat?</b> <span class="pt">Int32</span></span><span class="p"><b>props~</b> <span class="pt">Array[Property]</span> <span class="d">= …</span></span></div>
+</article>
+</div>
+<div class="method-list"><div class="mlabel">Trait methods</div>
+<article class="api-item" id="m-ical-Alarm-equal">
+<div class="sig"><span class="kw">pub</span> <span class="kw">fn</span> <span class="name">Alarm::equal</span>(Self, Self) -&gt; Bool</div>
+<div class="doc"><p>Structural equality from <code>Eq</code>.</p></div>
+
+</article>
+<article class="api-item" id="m-ical-Alarm-not_equal">
+<div class="sig"><span class="kw">pub</span> <span class="kw">fn</span> <span class="name">Alarm::not_equal</span>(Self, Self) -&gt; Bool</div>
+<div class="doc"><p>The negation of <code>equal</code>, from <code>Eq</code>.</p></div>
+
+</article>
+<article class="api-item" id="m-ical-Alarm-to_repr">
+<div class="sig"><span class="kw">pub</span> <span class="kw">fn</span> <span class="name">Alarm::to_repr</span>(Self) -&gt; @debug.Repr</div>
+<div class="doc"><p>The debug representation, from <code>Debug</code>.</p></div>
+
+</article>
+</div>
+</section>
+<section class="api-type" id="type-ical-Calendar">
+<div class="type-head"><h3>Calendar</h3><span class="kind">struct</span></div>
+<div class="sig"><span class="kw">pub</span>(all) <span class="kw">struct</span> <span class="name">Calendar</span></div>
+<div class="doc"><p>Root <code>VCALENDAR</code> object (RFC 5545 + RFC 5546 + RFC 7986 metadata).</p></div>
+<ul class="members"><li><b>prodid</b> : <span class="pt">String</span></li><li><b>version</b> : <span class="pt">String</span></li><li><b>calscale</b> : <span class="pt">String?</span></li><li><b>method_</b> : <span class="pt">String?</span></li><li><b>name</b> : <span class="pt">String?</span></li><li><b>description</b> : <span class="pt">String?</span></li><li><b>refresh_interval</b> : <span class="pt">String?</span></li><li><b>color</b> : <span class="pt">String?</span></li><li><b>uid</b> : <span class="pt">String?</span></li><li><b>props</b> : <span class="pt">Array[Property]</span></li><li><b>components</b> : <span class="pt">Array[Component]</span></li></ul>
+<div class="method-list"><div class="mlabel">Methods</div>
+<article class="api-item" id="m-ical-Calendar-new">
+<div class="sig"><span class="kw">pub</span> <span class="kw">fn</span> <span class="name">Calendar::new</span>(prodid? : String, version? : String, calscale? : String, method_? : String, name? : String, description? : String, refresh_interval? : String, color? : String, uid? : String, props? : Array[Property], components? : Array[Component]) -&gt; Self</div>
+<div class="doc"><p>Creates a new <code>VCALENDAR</code> container with <code>prodid</code>, version, and optional metadata.</p></div>
+<div class="params"><span class="p"><b>prodid~</b> <span class="pt">String</span> <span class="d">= …</span></span><span class="p"><b>version~</b> <span class="pt">String</span> <span class="d">= …</span></span><span class="p"><b>calscale?</b> <span class="pt">String</span></span><span class="p"><b>method_?</b> <span class="pt">String</span></span><span class="p"><b>name?</b> <span class="pt">String</span></span><span class="p"><b>description?</b> <span class="pt">String</span></span><span class="p"><b>refresh_interval?</b> <span class="pt">String</span></span><span class="p"><b>color?</b> <span class="pt">String</span></span><span class="p"><b>uid?</b> <span class="pt">String</span></span><span class="p"><b>props~</b> <span class="pt">Array[Property]</span> <span class="d">= …</span></span><span class="p"><b>components~</b> <span class="pt">Array[Component]</span> <span class="d">= …</span></span></div>
+</article>
+<article class="api-item" id="m-ical-Calendar-to_ical">
+<div class="sig"><span class="kw">pub</span> <span class="kw">fn</span> <span class="name">Calendar::to_ical</span>(Self, limit? : Int32) -&gt; String</div>
+<div class="doc"><p>Emit a <code>Calendar</code> as canonical RFC 5545 CRLF text with UTF-8-safe folding.</p></div>
+<div class="params"><span class="p"><b>limit~</b> <span class="pt">Int32</span> <span class="d">= …</span></span></div>
+</article>
+</div>
+<div class="method-list"><div class="mlabel">Trait methods</div>
+<article class="api-item" id="m-ical-Calendar-equal">
+<div class="sig"><span class="kw">pub</span> <span class="kw">fn</span> <span class="name">Calendar::equal</span>(Self, Self) -&gt; Bool</div>
+<div class="doc"><p>Structural equality from <code>Eq</code>.</p></div>
+
+</article>
+<article class="api-item" id="m-ical-Calendar-not_equal">
+<div class="sig"><span class="kw">pub</span> <span class="kw">fn</span> <span class="name">Calendar::not_equal</span>(Self, Self) -&gt; Bool</div>
+<div class="doc"><p>The negation of <code>equal</code>, from <code>Eq</code>.</p></div>
+
+</article>
+<article class="api-item" id="m-ical-Calendar-to_repr">
+<div class="sig"><span class="kw">pub</span> <span class="kw">fn</span> <span class="name">Calendar::to_repr</span>(Self) -&gt; @debug.Repr</div>
+<div class="doc"><p>The debug representation, from <code>Debug</code>.</p></div>
+
+</article>
+</div>
+</section>
+<section class="api-type" id="type-ical-Component">
+<div class="type-head"><h3>Component</h3><span class="kind">enum</span></div>
+<div class="sig"><span class="kw">pub</span>(all) <span class="kw">enum</span> <span class="name">Component</span></div>
+<div class="doc"><p>Union of all top-level iCalendar components.</p></div>
+<ul class="members"><li>Event(Event)</li><li>Todo(Todo)</li><li>Journal(Journal)</li><li>FreeBusy(FreeBusy)</li><li>Timezone(Timezone)</li><li>Alarm(Alarm)</li><li>Raw(RawComp)</li></ul>
+<div class="method-list"><div class="mlabel">Trait methods</div>
+<article class="api-item" id="m-ical-Component-equal">
+<div class="sig"><span class="kw">pub</span> <span class="kw">fn</span> <span class="name">Component::equal</span>(Self, Self) -&gt; Bool</div>
+<div class="doc"><p>Structural equality from <code>Eq</code>.</p></div>
+
+</article>
+<article class="api-item" id="m-ical-Component-not_equal">
+<div class="sig"><span class="kw">pub</span> <span class="kw">fn</span> <span class="name">Component::not_equal</span>(Self, Self) -&gt; Bool</div>
+<div class="doc"><p>The negation of <code>equal</code>, from <code>Eq</code>.</p></div>
+
+</article>
+<article class="api-item" id="m-ical-Component-to_repr">
+<div class="sig"><span class="kw">pub</span> <span class="kw">fn</span> <span class="name">Component::to_repr</span>(Self) -&gt; @debug.Repr</div>
+<div class="doc"><p>The debug representation, from <code>Debug</code>.</p></div>
+
+</article>
+</div>
+</section>
+<section class="api-type" id="type-ical-Event">
+<div class="type-head"><h3>Event</h3><span class="kind">struct</span></div>
+<div class="sig"><span class="kw">pub</span>(all) <span class="kw">struct</span> <span class="name">Event</span></div>
+<div class="doc"><p><code>VEVENT</code> component.</p></div>
+<ul class="members"><li><b>uid</b> : <span class="pt">String</span></li><li><b>dtstamp</b> : <span class="pt">String?</span></li><li><b>dtstart</b> : <span class="pt">Property?</span></li><li><b>dtend</b> : <span class="pt">Property?</span></li><li><b>duration</b> : <span class="pt">String?</span></li><li><b>summary</b> : <span class="pt">String?</span></li><li><b>description</b> : <span class="pt">String?</span></li><li><b>location</b> : <span class="pt">String?</span></li><li><b>status</b> : <span class="pt">String?</span></li><li><b>transp</b> : <span class="pt">String?</span></li><li><b>class_</b> : <span class="pt">String?</span></li><li><b>priority</b> : <span class="pt">Int32?</span></li><li><b>categories</b> : <span class="pt">Array[String]</span></li><li><b>organizer</b> : <span class="pt">Property?</span></li><li><b>attendees</b> : <span class="pt">Array[Property]</span></li><li><b>rrules</b> : <span class="pt">Array[String]</span></li><li><b>exrules</b> : <span class="pt">Array[String]</span></li><li><b>rdates</b> : <span class="pt">Array[Property]</span></li><li><b>exdates</b> : <span class="pt">Array[Property]</span></li><li><b>recurrence_id</b> : <span class="pt">Property?</span></li><li><b>alarms</b> : <span class="pt">Array[Alarm]</span></li><li><b>props</b> : <span class="pt">Array[Property]</span></li></ul>
+<div class="method-list"><div class="mlabel">Methods</div>
+<article class="api-item" id="m-ical-Event-new">
+<div class="sig"><span class="kw">pub</span> <span class="kw">fn</span> <span class="name">Event::new</span>(String, dtstamp? : String, dtstart? : Property, dtend? : Property, duration? : String, summary? : String, description? : String, location? : String, status? : String, transp? : String, class_? : String, priority? : Int32, categories? : Array[String], organizer? : Property, attendees? : Array[Property], rrules? : Array[String], exrules? : Array[String], rdates? : Array[Property], exdates? : Array[Property], recurrence_id? : Property, alarms? : Array[Alarm], props? : Array[Property]) -&gt; Self</div>
+<div class="doc"><p>Creates a new <code>VEVENT</code> component identified by <code>uid</code>.</p></div>
+<div class="params"><span class="p"><b>uid</b> <span class="pt">String</span></span><span class="p"><b>dtstamp?</b> <span class="pt">String</span></span><span class="p"><b>dtstart?</b> <span class="pt">Property</span></span><span class="p"><b>dtend?</b> <span class="pt">Property</span></span><span class="p"><b>duration?</b> <span class="pt">String</span></span><span class="p"><b>summary?</b> <span class="pt">String</span></span><span class="p"><b>description?</b> <span class="pt">String</span></span><span class="p"><b>location?</b> <span class="pt">String</span></span><span class="p"><b>status?</b> <span class="pt">String</span></span><span class="p"><b>transp?</b> <span class="pt">String</span></span><span class="p"><b>class_?</b> <span class="pt">String</span></span><span class="p"><b>priority?</b> <span class="pt">Int32</span></span><span class="p"><b>categories~</b> <span class="pt">Array[String]</span> <span class="d">= …</span></span><span class="p"><b>organizer?</b> <span class="pt">Property</span></span><span class="p"><b>attendees~</b> <span class="pt">Array[Property]</span> <span class="d">= …</span></span><span class="p"><b>rrules~</b> <span class="pt">Array[String]</span> <span class="d">= …</span></span><span class="p"><b>exrules~</b> <span class="pt">Array[String]</span> <span class="d">= …</span></span><span class="p"><b>rdates~</b> <span class="pt">Array[Property]</span> <span class="d">= …</span></span><span class="p"><b>exdates~</b> <span class="pt">Array[Property]</span> <span class="d">= …</span></span><span class="p"><b>recurrence_id?</b> <span class="pt">Property</span></span><span class="p"><b>alarms~</b> <span class="pt">Array[Alarm]</span> <span class="d">= …</span></span><span class="p"><b>props~</b> <span class="pt">Array[Property]</span> <span class="d">= …</span></span></div>
+</article>
+</div>
+<div class="method-list"><div class="mlabel">Trait methods</div>
+<article class="api-item" id="m-ical-Event-equal">
+<div class="sig"><span class="kw">pub</span> <span class="kw">fn</span> <span class="name">Event::equal</span>(Self, Self) -&gt; Bool</div>
+<div class="doc"><p>Structural equality from <code>Eq</code>.</p></div>
+
+</article>
+<article class="api-item" id="m-ical-Event-not_equal">
+<div class="sig"><span class="kw">pub</span> <span class="kw">fn</span> <span class="name">Event::not_equal</span>(Self, Self) -&gt; Bool</div>
+<div class="doc"><p>The negation of <code>equal</code>, from <code>Eq</code>.</p></div>
+
+</article>
+<article class="api-item" id="m-ical-Event-to_repr">
+<div class="sig"><span class="kw">pub</span> <span class="kw">fn</span> <span class="name">Event::to_repr</span>(Self) -&gt; @debug.Repr</div>
+<div class="doc"><p>The debug representation, from <code>Debug</code>.</p></div>
+
+</article>
+</div>
+</section>
+<section class="api-type" id="type-ical-FreeBusy">
+<div class="type-head"><h3>FreeBusy</h3><span class="kind">struct</span></div>
+<div class="sig"><span class="kw">pub</span>(all) <span class="kw">struct</span> <span class="name">FreeBusy</span></div>
+<div class="doc"><p><code>VFREEBUSY</code> component.</p></div>
+<ul class="members"><li><b>uid</b> : <span class="pt">String</span></li><li><b>dtstamp</b> : <span class="pt">String?</span></li><li><b>dtstart</b> : <span class="pt">Property?</span></li><li><b>dtend</b> : <span class="pt">Property?</span></li><li><b>organizer</b> : <span class="pt">Property?</span></li><li><b>attendees</b> : <span class="pt">Array[Property]</span></li><li><b>freebusy</b> : <span class="pt">Array[Property]</span></li><li><b>props</b> : <span class="pt">Array[Property]</span></li></ul>
+<div class="method-list"><div class="mlabel">Methods</div>
+<article class="api-item" id="m-ical-FreeBusy-new">
+<div class="sig"><span class="kw">pub</span> <span class="kw">fn</span> <span class="name">FreeBusy::new</span>(String, dtstamp? : String, dtstart? : Property, dtend? : Property, organizer? : Property, attendees? : Array[Property], freebusy? : Array[Property], props? : Array[Property]) -&gt; Self</div>
+<div class="doc"><p>Creates a new <code>VFREEBUSY</code> component identified by <code>uid</code>.</p></div>
+<div class="params"><span class="p"><b>uid</b> <span class="pt">String</span></span><span class="p"><b>dtstamp?</b> <span class="pt">String</span></span><span class="p"><b>dtstart?</b> <span class="pt">Property</span></span><span class="p"><b>dtend?</b> <span class="pt">Property</span></span><span class="p"><b>organizer?</b> <span class="pt">Property</span></span><span class="p"><b>attendees~</b> <span class="pt">Array[Property]</span> <span class="d">= …</span></span><span class="p"><b>freebusy~</b> <span class="pt">Array[Property]</span> <span class="d">= …</span></span><span class="p"><b>props~</b> <span class="pt">Array[Property]</span> <span class="d">= …</span></span></div>
+</article>
+</div>
+<div class="method-list"><div class="mlabel">Trait methods</div>
+<article class="api-item" id="m-ical-FreeBusy-equal">
+<div class="sig"><span class="kw">pub</span> <span class="kw">fn</span> <span class="name">FreeBusy::equal</span>(Self, Self) -&gt; Bool</div>
+<div class="doc"><p>Structural equality from <code>Eq</code>.</p></div>
+
+</article>
+<article class="api-item" id="m-ical-FreeBusy-not_equal">
+<div class="sig"><span class="kw">pub</span> <span class="kw">fn</span> <span class="name">FreeBusy::not_equal</span>(Self, Self) -&gt; Bool</div>
+<div class="doc"><p>The negation of <code>equal</code>, from <code>Eq</code>.</p></div>
+
+</article>
+<article class="api-item" id="m-ical-FreeBusy-to_repr">
+<div class="sig"><span class="kw">pub</span> <span class="kw">fn</span> <span class="name">FreeBusy::to_repr</span>(Self) -&gt; @debug.Repr</div>
+<div class="doc"><p>The debug representation, from <code>Debug</code>.</p></div>
+
+</article>
+</div>
+</section>
+<section class="api-type" id="type-ical-ICalDateTime">
+<div class="type-head"><h3>ICalDateTime</h3><span class="kind">enum</span></div>
+<div class="sig"><span class="kw">pub</span>(all) <span class="kw">enum</span> <span class="name">ICalDateTime</span></div>
+<div class="doc"><p>An iCalendar <code>DATE</code> or <code>DATE-TIME</code> value.</p></div>
+<ul class="members"><li>DateOnly(@moondate.Date)</li><li>Floating(@moondate.Date, @moondate.Time)</li><li>Utc(@moondate.Instant)</li><li>Zoned(date~ : @moondate.Date, time~ : @moondate.Time, tzid~ : String)</li></ul>
+<div class="method-list"><div class="mlabel">Trait methods</div>
+<article class="api-item" id="m-ical-ICalDateTime-equal">
+<div class="sig"><span class="kw">pub</span> <span class="kw">fn</span> <span class="name">ICalDateTime::equal</span>(Self, Self) -&gt; Bool</div>
+<div class="doc"><p>Structural equality from <code>Eq</code>.</p></div>
+
+</article>
+<article class="api-item" id="m-ical-ICalDateTime-not_equal">
+<div class="sig"><span class="kw">pub</span> <span class="kw">fn</span> <span class="name">ICalDateTime::not_equal</span>(Self, Self) -&gt; Bool</div>
+<div class="doc"><p>The negation of <code>equal</code>, from <code>Eq</code>.</p></div>
+
+</article>
+<article class="api-item" id="m-ical-ICalDateTime-to_repr">
+<div class="sig"><span class="kw">pub</span> <span class="kw">fn</span> <span class="name">ICalDateTime::to_repr</span>(Self) -&gt; @debug.Repr</div>
+<div class="doc"><p>The debug representation, from <code>Debug</code>.</p></div>
+
+</article>
+</div>
+</section>
+<section class="api-type" id="type-ical-ICalPeriodEnd">
+<div class="type-head"><h3>ICalPeriodEnd</h3><span class="kind">enum</span></div>
+<div class="sig"><span class="kw">pub</span>(all) <span class="kw">enum</span> <span class="name">ICalPeriodEnd</span></div>
+<div class="doc"><p>End part of an iCalendar <code>PERIOD</code> value.</p></div>
+<ul class="members"><li>End(ICalDateTime)</li><li>Span(@moondate.Period)</li></ul>
+<div class="method-list"><div class="mlabel">Trait methods</div>
+<article class="api-item" id="m-ical-ICalPeriodEnd-equal">
+<div class="sig"><span class="kw">pub</span> <span class="kw">fn</span> <span class="name">ICalPeriodEnd::equal</span>(Self, Self) -&gt; Bool</div>
+<div class="doc"><p>Structural equality from <code>Eq</code>.</p></div>
+
+</article>
+<article class="api-item" id="m-ical-ICalPeriodEnd-not_equal">
+<div class="sig"><span class="kw">pub</span> <span class="kw">fn</span> <span class="name">ICalPeriodEnd::not_equal</span>(Self, Self) -&gt; Bool</div>
+<div class="doc"><p>The negation of <code>equal</code>, from <code>Eq</code>.</p></div>
+
+</article>
+<article class="api-item" id="m-ical-ICalPeriodEnd-to_repr">
+<div class="sig"><span class="kw">pub</span> <span class="kw">fn</span> <span class="name">ICalPeriodEnd::to_repr</span>(Self) -&gt; @debug.Repr</div>
+<div class="doc"><p>The debug representation, from <code>Debug</code>.</p></div>
+
+</article>
+</div>
+</section>
+<section class="api-type" id="type-ical-Journal">
+<div class="type-head"><h3>Journal</h3><span class="kind">struct</span></div>
+<div class="sig"><span class="kw">pub</span>(all) <span class="kw">struct</span> <span class="name">Journal</span></div>
+<div class="doc"><p><code>VJOURNAL</code> component.</p></div>
+<ul class="members"><li><b>uid</b> : <span class="pt">String</span></li><li><b>dtstamp</b> : <span class="pt">String?</span></li><li><b>dtstart</b> : <span class="pt">Property?</span></li><li><b>summary</b> : <span class="pt">String?</span></li><li><b>description</b> : <span class="pt">String?</span></li><li><b>status</b> : <span class="pt">String?</span></li><li><b>class_</b> : <span class="pt">String?</span></li><li><b>categories</b> : <span class="pt">Array[String]</span></li><li><b>organizer</b> : <span class="pt">Property?</span></li><li><b>attendees</b> : <span class="pt">Array[Property]</span></li><li><b>rrules</b> : <span class="pt">Array[String]</span></li><li><b>rdates</b> : <span class="pt">Array[Property]</span></li><li><b>exdates</b> : <span class="pt">Array[Property]</span></li><li><b>recurrence_id</b> : <span class="pt">Property?</span></li><li><b>props</b> : <span class="pt">Array[Property]</span></li></ul>
+<div class="method-list"><div class="mlabel">Methods</div>
+<article class="api-item" id="m-ical-Journal-new">
+<div class="sig"><span class="kw">pub</span> <span class="kw">fn</span> <span class="name">Journal::new</span>(String, dtstamp? : String, dtstart? : Property, summary? : String, description? : String, status? : String, class_? : String, categories? : Array[String], organizer? : Property, attendees? : Array[Property], rrules? : Array[String], rdates? : Array[Property], exdates? : Array[Property], recurrence_id? : Property, props? : Array[Property]) -&gt; Self</div>
+<div class="doc"><p>Creates a new <code>VJOURNAL</code> component identified by <code>uid</code>.</p></div>
+<div class="params"><span class="p"><b>uid</b> <span class="pt">String</span></span><span class="p"><b>dtstamp?</b> <span class="pt">String</span></span><span class="p"><b>dtstart?</b> <span class="pt">Property</span></span><span class="p"><b>summary?</b> <span class="pt">String</span></span><span class="p"><b>description?</b> <span class="pt">String</span></span><span class="p"><b>status?</b> <span class="pt">String</span></span><span class="p"><b>class_?</b> <span class="pt">String</span></span><span class="p"><b>categories~</b> <span class="pt">Array[String]</span> <span class="d">= …</span></span><span class="p"><b>organizer?</b> <span class="pt">Property</span></span><span class="p"><b>attendees~</b> <span class="pt">Array[Property]</span> <span class="d">= …</span></span><span class="p"><b>rrules~</b> <span class="pt">Array[String]</span> <span class="d">= …</span></span><span class="p"><b>rdates~</b> <span class="pt">Array[Property]</span> <span class="d">= …</span></span><span class="p"><b>exdates~</b> <span class="pt">Array[Property]</span> <span class="d">= …</span></span><span class="p"><b>recurrence_id?</b> <span class="pt">Property</span></span><span class="p"><b>props~</b> <span class="pt">Array[Property]</span> <span class="d">= …</span></span></div>
+</article>
+</div>
+<div class="method-list"><div class="mlabel">Trait methods</div>
+<article class="api-item" id="m-ical-Journal-equal">
+<div class="sig"><span class="kw">pub</span> <span class="kw">fn</span> <span class="name">Journal::equal</span>(Self, Self) -&gt; Bool</div>
+<div class="doc"><p>Structural equality from <code>Eq</code>.</p></div>
+
+</article>
+<article class="api-item" id="m-ical-Journal-not_equal">
+<div class="sig"><span class="kw">pub</span> <span class="kw">fn</span> <span class="name">Journal::not_equal</span>(Self, Self) -&gt; Bool</div>
+<div class="doc"><p>The negation of <code>equal</code>, from <code>Eq</code>.</p></div>
+
+</article>
+<article class="api-item" id="m-ical-Journal-to_repr">
+<div class="sig"><span class="kw">pub</span> <span class="kw">fn</span> <span class="name">Journal::to_repr</span>(Self) -&gt; @debug.Repr</div>
+<div class="doc"><p>The debug representation, from <code>Debug</code>.</p></div>
+
+</article>
+</div>
+</section>
+<section class="api-type" id="type-ical-Param">
+<div class="type-head"><h3>Param</h3><span class="kind">struct</span></div>
+<div class="sig"><span class="kw">pub</span>(all) <span class="kw">struct</span> <span class="name">Param</span></div>
+<div class="doc"><p>An iCalendar property parameter (<code>NAME=val1,val2</code>).</p></div>
+<ul class="members"><li><b>name</b> : <span class="pt">String</span></li><li><b>values</b> : <span class="pt">Array[String]</span></li></ul>
+<div class="method-list"><div class="mlabel">Methods</div>
+<article class="api-item" id="m-ical-Param-new">
+<div class="sig"><span class="kw">pub</span> <span class="kw">fn</span> <span class="name">Param::new</span>(String, Array[String]) -&gt; Self</div>
+<div class="doc"><p>Construct a parameter with one or more values (name uppercased).</p></div>
+<div class="params"><span class="p"><b>name</b> <span class="pt">String</span></span><span class="p"><b>values</b> <span class="pt">Array[String]</span></span></div>
+</article>
+<article class="api-item" id="m-ical-Param-first">
+<div class="sig"><span class="kw">pub</span> <span class="kw">fn</span> <span class="name">Param::first</span>(Self) -&gt; String?</div>
+<div class="doc"><p>First parameter value, if present.</p></div>
+
+</article>
+<article class="api-item" id="m-ical-Param-format">
+<div class="sig"><span class="kw">pub</span> <span class="kw">fn</span> <span class="name">Param::format</span>(Self) -&gt; String</div>
+<div class="doc"><p>Format a parameter as <code>NAME=v1,v2</code>.</p></div>
+
+</article>
+<article class="api-item" id="m-ical-Param-single">
+<div class="sig"><span class="kw">pub</span> <span class="kw">fn</span> <span class="name">Param::single</span>(String, String) -&gt; Self</div>
+<div class="doc"><p>Construct a single-valued parameter.</p></div>
+<div class="params"><span class="p"><b>name</b> <span class="pt">String</span></span><span class="p"><b>value</b> <span class="pt">String</span></span></div>
+</article>
+</div>
+<div class="method-list"><div class="mlabel">Trait methods</div>
+<article class="api-item" id="m-ical-Param-equal">
+<div class="sig"><span class="kw">pub</span> <span class="kw">fn</span> <span class="name">Param::equal</span>(Self, Self) -&gt; Bool</div>
+<div class="doc"><p>Structural equality from <code>Eq</code>.</p></div>
+
+</article>
+<article class="api-item" id="m-ical-Param-not_equal">
+<div class="sig"><span class="kw">pub</span> <span class="kw">fn</span> <span class="name">Param::not_equal</span>(Self, Self) -&gt; Bool</div>
+<div class="doc"><p>The negation of <code>equal</code>, from <code>Eq</code>.</p></div>
+
+</article>
+<article class="api-item" id="m-ical-Param-to_repr">
+<div class="sig"><span class="kw">pub</span> <span class="kw">fn</span> <span class="name">Param::to_repr</span>(Self) -&gt; @debug.Repr</div>
+<div class="doc"><p>The debug representation, from <code>Debug</code>.</p></div>
+
+</article>
+</div>
+</section>
+<section class="api-type" id="type-ical-ParseLimits">
+<div class="type-head"><h3>ParseLimits</h3><span class="kind">struct</span></div>
+<div class="sig"><span class="kw">pub</span>(all) <span class="kw">struct</span> <span class="name">ParseLimits</span></div>
+<div class="doc"><p>Safety limits enforced during parsing.</p></div>
+<ul class="members"><li><b>max_depth</b> : <span class="pt">Int32</span></li><li><b>max_line_octets</b> : <span class="pt">Int32</span></li><li><b>max_props</b> : <span class="pt">Int32</span></li></ul>
+<div class="method-list"><div class="mlabel">Methods</div>
+<article class="api-item" id="m-ical-ParseLimits-default">
+<div class="sig"><span class="kw">pub</span> <span class="kw">fn</span> <span class="name">ParseLimits::default</span>() -&gt; Self</div>
+<div class="doc"><p>Sensible default parser limits.</p></div>
+
+</article>
+</div>
+<div class="method-list"><div class="mlabel">Trait methods</div>
+<article class="api-item" id="m-ical-ParseLimits-equal">
+<div class="sig"><span class="kw">pub</span> <span class="kw">fn</span> <span class="name">ParseLimits::equal</span>(Self, Self) -&gt; Bool</div>
+<div class="doc"><p>Structural equality from <code>Eq</code>.</p></div>
+
+</article>
+<article class="api-item" id="m-ical-ParseLimits-not_equal">
+<div class="sig"><span class="kw">pub</span> <span class="kw">fn</span> <span class="name">ParseLimits::not_equal</span>(Self, Self) -&gt; Bool</div>
+<div class="doc"><p>The negation of <code>equal</code>, from <code>Eq</code>.</p></div>
+
+</article>
+<article class="api-item" id="m-ical-ParseLimits-to_repr">
+<div class="sig"><span class="kw">pub</span> <span class="kw">fn</span> <span class="name">ParseLimits::to_repr</span>(Self) -&gt; @debug.Repr</div>
+<div class="doc"><p>The debug representation, from <code>Debug</code>.</p></div>
+
+</article>
+</div>
+</section>
+<section class="api-type" id="type-ical-Property">
+<div class="type-head"><h3>Property</h3><span class="kind">struct</span></div>
+<div class="sig"><span class="kw">pub</span>(all) <span class="kw">struct</span> <span class="name">Property</span></div>
+<div class="doc"><p>Generic iCalendar property preserving name, parameters, and raw value.</p></div>
+<ul class="members"><li><b>name</b> : <span class="pt">String</span></li><li><b>params</b> : <span class="pt">Array[Param]</span></li><li><b>value</b> : <span class="pt">String</span></li></ul>
+<div class="method-list"><div class="mlabel">Methods</div>
+<article class="api-item" id="m-ical-Property-new">
+<div class="sig"><span class="kw">pub</span> <span class="kw">fn</span> <span class="name">Property::new</span>(String, String, params? : Array[Param]) -&gt; Self</div>
+<div class="doc"><p>Construct a property (name uppercased).</p></div>
+<div class="params"><span class="p"><b>name</b> <span class="pt">String</span></span><span class="p"><b>value</b> <span class="pt">String</span></span><span class="p"><b>params~</b> <span class="pt">Array[Param]</span> <span class="d">= …</span></span></div>
+</article>
+<article class="api-item" id="m-ical-Property-param">
+<div class="sig"><span class="kw">pub</span> <span class="kw">fn</span> <span class="name">Property::param</span>(Self, StringView) -&gt; String?</div>
+<div class="doc"><p>Fetch the first value of a named parameter on this property.</p></div>
+<div class="params"><span class="p"><b>name</b> <span class="pt">StringView</span></span></div>
+</article>
+<article class="api-item" id="m-ical-Property-to_ical">
+<div class="sig"><span class="kw">pub</span> <span class="kw">fn</span> <span class="name">Property::to_ical</span>(Self, limit? : Int32) -&gt; String</div>
+<div class="doc"><p>Render a single property as a folded iCalendar line (without trailing CRLF).</p></div>
+<div class="params"><span class="p"><b>limit~</b> <span class="pt">Int32</span> <span class="d">= …</span></span></div>
+</article>
+</div>
+<div class="method-list"><div class="mlabel">Trait methods</div>
+<article class="api-item" id="m-ical-Property-equal">
+<div class="sig"><span class="kw">pub</span> <span class="kw">fn</span> <span class="name">Property::equal</span>(Self, Self) -&gt; Bool</div>
+<div class="doc"><p>Structural equality from <code>Eq</code>.</p></div>
+
+</article>
+<article class="api-item" id="m-ical-Property-not_equal">
+<div class="sig"><span class="kw">pub</span> <span class="kw">fn</span> <span class="name">Property::not_equal</span>(Self, Self) -&gt; Bool</div>
+<div class="doc"><p>The negation of <code>equal</code>, from <code>Eq</code>.</p></div>
+
+</article>
+<article class="api-item" id="m-ical-Property-to_repr">
+<div class="sig"><span class="kw">pub</span> <span class="kw">fn</span> <span class="name">Property::to_repr</span>(Self) -&gt; @debug.Repr</div>
+<div class="doc"><p>The debug representation, from <code>Debug</code>.</p></div>
+
+</article>
+</div>
+</section>
+<section class="api-type" id="type-ical-RawComp">
+<div class="type-head"><h3>RawComp</h3><span class="kind">struct</span></div>
+<div class="sig"><span class="kw">pub</span>(all) <span class="kw">struct</span> <span class="name">RawComp</span></div>
+<div class="doc"><p>Preserved unknown or extension component (<code>X-*</code> or future IANA components).</p></div>
+<ul class="members"><li><b>name</b> : <span class="pt">String</span></li><li><b>props</b> : <span class="pt">Array[Property]</span></li><li><b>sub</b> : <span class="pt">Array[RawComp]</span></li></ul>
+<div class="method-list"><div class="mlabel">Trait methods</div>
+<article class="api-item" id="m-ical-RawComp-equal">
+<div class="sig"><span class="kw">pub</span> <span class="kw">fn</span> <span class="name">RawComp::equal</span>(Self, Self) -&gt; Bool</div>
+<div class="doc"><p>Structural equality from <code>Eq</code>.</p></div>
+
+</article>
+<article class="api-item" id="m-ical-RawComp-not_equal">
+<div class="sig"><span class="kw">pub</span> <span class="kw">fn</span> <span class="name">RawComp::not_equal</span>(Self, Self) -&gt; Bool</div>
+<div class="doc"><p>The negation of <code>equal</code>, from <code>Eq</code>.</p></div>
+
+</article>
+<article class="api-item" id="m-ical-RawComp-to_repr">
+<div class="sig"><span class="kw">pub</span> <span class="kw">fn</span> <span class="name">RawComp::to_repr</span>(Self) -&gt; @debug.Repr</div>
+<div class="doc"><p>The debug representation, from <code>Debug</code>.</p></div>
+
+</article>
+</div>
+</section>
+<section class="api-type" id="type-ical-Timezone">
+<div class="type-head"><h3>Timezone</h3><span class="kind">struct</span></div>
+<div class="sig"><span class="kw">pub</span>(all) <span class="kw">struct</span> <span class="name">Timezone</span></div>
+<div class="doc"><p><code>VTIMEZONE</code> component.</p></div>
+<ul class="members"><li><b>tzid</b> : <span class="pt">String</span></li><li><b>last_modified</b> : <span class="pt">String?</span></li><li><b>tzurl</b> : <span class="pt">String?</span></li><li><b>rules</b> : <span class="pt">Array[TzRule]</span></li><li><b>props</b> : <span class="pt">Array[Property]</span></li></ul>
+<div class="method-list"><div class="mlabel">Methods</div>
+<article class="api-item" id="m-ical-Timezone-new">
+<div class="sig"><span class="kw">pub</span> <span class="kw">fn</span> <span class="name">Timezone::new</span>(String, last_modified? : String, tzurl? : String, rules? : Array[TzRule], props? : Array[Property]) -&gt; Self</div>
+<div class="doc"><p>Creates a new <code>VTIMEZONE</code> component identified by <code>tzid</code>.</p></div>
+<div class="params"><span class="p"><b>tzid</b> <span class="pt">String</span></span><span class="p"><b>last_modified?</b> <span class="pt">String</span></span><span class="p"><b>tzurl?</b> <span class="pt">String</span></span><span class="p"><b>rules~</b> <span class="pt">Array[TzRule]</span> <span class="d">= …</span></span><span class="p"><b>props~</b> <span class="pt">Array[Property]</span> <span class="d">= …</span></span></div>
+</article>
+</div>
+<div class="method-list"><div class="mlabel">Trait methods</div>
+<article class="api-item" id="m-ical-Timezone-equal">
+<div class="sig"><span class="kw">pub</span> <span class="kw">fn</span> <span class="name">Timezone::equal</span>(Self, Self) -&gt; Bool</div>
+<div class="doc"><p>Structural equality from <code>Eq</code>.</p></div>
+
+</article>
+<article class="api-item" id="m-ical-Timezone-not_equal">
+<div class="sig"><span class="kw">pub</span> <span class="kw">fn</span> <span class="name">Timezone::not_equal</span>(Self, Self) -&gt; Bool</div>
+<div class="doc"><p>The negation of <code>equal</code>, from <code>Eq</code>.</p></div>
+
+</article>
+<article class="api-item" id="m-ical-Timezone-to_repr">
+<div class="sig"><span class="kw">pub</span> <span class="kw">fn</span> <span class="name">Timezone::to_repr</span>(Self) -&gt; @debug.Repr</div>
+<div class="doc"><p>The debug representation, from <code>Debug</code>.</p></div>
+
+</article>
+</div>
+</section>
+<section class="api-type" id="type-ical-Todo">
+<div class="type-head"><h3>Todo</h3><span class="kind">struct</span></div>
+<div class="sig"><span class="kw">pub</span>(all) <span class="kw">struct</span> <span class="name">Todo</span></div>
+<div class="doc"><p><code>VTODO</code> component.</p></div>
+<ul class="members"><li><b>uid</b> : <span class="pt">String</span></li><li><b>dtstamp</b> : <span class="pt">String?</span></li><li><b>dtstart</b> : <span class="pt">Property?</span></li><li><b>due</b> : <span class="pt">Property?</span></li><li><b>completed</b> : <span class="pt">String?</span></li><li><b>duration</b> : <span class="pt">String?</span></li><li><b>summary</b> : <span class="pt">String?</span></li><li><b>description</b> : <span class="pt">String?</span></li><li><b>location</b> : <span class="pt">String?</span></li><li><b>status</b> : <span class="pt">String?</span></li><li><b>class_</b> : <span class="pt">String?</span></li><li><b>priority</b> : <span class="pt">Int32?</span></li><li><b>percent_complete</b> : <span class="pt">Int32?</span></li><li><b>categories</b> : <span class="pt">Array[String]</span></li><li><b>organizer</b> : <span class="pt">Property?</span></li><li><b>attendees</b> : <span class="pt">Array[Property]</span></li><li><b>rrules</b> : <span class="pt">Array[String]</span></li><li><b>exrules</b> : <span class="pt">Array[String]</span></li><li><b>rdates</b> : <span class="pt">Array[Property]</span></li><li><b>exdates</b> : <span class="pt">Array[Property]</span></li><li><b>recurrence_id</b> : <span class="pt">Property?</span></li><li><b>alarms</b> : <span class="pt">Array[Alarm]</span></li><li><b>props</b> : <span class="pt">Array[Property]</span></li></ul>
+<div class="method-list"><div class="mlabel">Methods</div>
+<article class="api-item" id="m-ical-Todo-new">
+<div class="sig"><span class="kw">pub</span> <span class="kw">fn</span> <span class="name">Todo::new</span>(String, dtstamp? : String, dtstart? : Property, due? : Property, completed? : String, duration? : String, summary? : String, description? : String, location? : String, status? : String, class_? : String, priority? : Int32, percent_complete? : Int32, categories? : Array[String], organizer? : Property, attendees? : Array[Property], rrules? : Array[String], exrules? : Array[String], rdates? : Array[Property], exdates? : Array[Property], recurrence_id? : Property, alarms? : Array[Alarm], props? : Array[Property]) -&gt; Self</div>
+<div class="doc"><p>Creates a new <code>VTODO</code> component identified by <code>uid</code>.</p></div>
+<div class="params"><span class="p"><b>uid</b> <span class="pt">String</span></span><span class="p"><b>dtstamp?</b> <span class="pt">String</span></span><span class="p"><b>dtstart?</b> <span class="pt">Property</span></span><span class="p"><b>due?</b> <span class="pt">Property</span></span><span class="p"><b>completed?</b> <span class="pt">String</span></span><span class="p"><b>duration?</b> <span class="pt">String</span></span><span class="p"><b>summary?</b> <span class="pt">String</span></span><span class="p"><b>description?</b> <span class="pt">String</span></span><span class="p"><b>location?</b> <span class="pt">String</span></span><span class="p"><b>status?</b> <span class="pt">String</span></span><span class="p"><b>class_?</b> <span class="pt">String</span></span><span class="p"><b>priority?</b> <span class="pt">Int32</span></span><span class="p"><b>percent_complete?</b> <span class="pt">Int32</span></span><span class="p"><b>categories~</b> <span class="pt">Array[String]</span> <span class="d">= …</span></span><span class="p"><b>organizer?</b> <span class="pt">Property</span></span><span class="p"><b>attendees~</b> <span class="pt">Array[Property]</span> <span class="d">= …</span></span><span class="p"><b>rrules~</b> <span class="pt">Array[String]</span> <span class="d">= …</span></span><span class="p"><b>exrules~</b> <span class="pt">Array[String]</span> <span class="d">= …</span></span><span class="p"><b>rdates~</b> <span class="pt">Array[Property]</span> <span class="d">= …</span></span><span class="p"><b>exdates~</b> <span class="pt">Array[Property]</span> <span class="d">= …</span></span><span class="p"><b>recurrence_id?</b> <span class="pt">Property</span></span><span class="p"><b>alarms~</b> <span class="pt">Array[Alarm]</span> <span class="d">= …</span></span><span class="p"><b>props~</b> <span class="pt">Array[Property]</span> <span class="d">= …</span></span></div>
+</article>
+</div>
+<div class="method-list"><div class="mlabel">Trait methods</div>
+<article class="api-item" id="m-ical-Todo-equal">
+<div class="sig"><span class="kw">pub</span> <span class="kw">fn</span> <span class="name">Todo::equal</span>(Self, Self) -&gt; Bool</div>
+<div class="doc"><p>Structural equality from <code>Eq</code>.</p></div>
+
+</article>
+<article class="api-item" id="m-ical-Todo-not_equal">
+<div class="sig"><span class="kw">pub</span> <span class="kw">fn</span> <span class="name">Todo::not_equal</span>(Self, Self) -&gt; Bool</div>
+<div class="doc"><p>The negation of <code>equal</code>, from <code>Eq</code>.</p></div>
+
+</article>
+<article class="api-item" id="m-ical-Todo-to_repr">
+<div class="sig"><span class="kw">pub</span> <span class="kw">fn</span> <span class="name">Todo::to_repr</span>(Self) -&gt; @debug.Repr</div>
+<div class="doc"><p>The debug representation, from <code>Debug</code>.</p></div>
+
+</article>
+</div>
+</section>
+<section class="api-type" id="type-ical-TzRule">
+<div class="type-head"><h3>TzRule</h3><span class="kind">struct</span></div>
+<div class="sig"><span class="kw">pub</span>(all) <span class="kw">struct</span> <span class="name">TzRule</span></div>
+<div class="doc"><p><code>STANDARD</code> or <code>DAYLIGHT</code> sub-component of <code>VTIMEZONE</code>.</p></div>
+<ul class="members"><li><b>kind</b> : <span class="pt">String</span></li><li><b>dtstart</b> : <span class="pt">String</span></li><li><b>tzoffsetfrom</b> : <span class="pt">String</span></li><li><b>tzoffsetto</b> : <span class="pt">String</span></li><li><b>tzname</b> : <span class="pt">Array[String]</span></li><li><b>rrules</b> : <span class="pt">Array[String]</span></li><li><b>rdates</b> : <span class="pt">Array[String]</span></li><li><b>props</b> : <span class="pt">Array[Property]</span></li></ul>
+<div class="method-list"><div class="mlabel">Methods</div>
+<article class="api-item" id="m-ical-TzRule-new">
+<div class="sig"><span class="kw">pub</span> <span class="kw">fn</span> <span class="name">TzRule::new</span>(String, String, String, String, tzname? : Array[String], rrules? : Array[String], rdates? : Array[String], props? : Array[Property]) -&gt; Self</div>
+<div class="doc"><p>Creates a new <code>VTIMEZONE</code> <code>STANDARD</code> or <code>DAYLIGHT</code> observability rule.</p></div>
+<div class="params"><span class="p"><b>kind</b> <span class="pt">String</span></span><span class="p"><b>dtstart</b> <span class="pt">String</span></span><span class="p"><b>tzoffsetfrom</b> <span class="pt">String</span></span><span class="p"><b>tzoffsetto</b> <span class="pt">String</span></span><span class="p"><b>tzname~</b> <span class="pt">Array[String]</span> <span class="d">= …</span></span><span class="p"><b>rrules~</b> <span class="pt">Array[String]</span> <span class="d">= …</span></span><span class="p"><b>rdates~</b> <span class="pt">Array[String]</span> <span class="d">= …</span></span><span class="p"><b>props~</b> <span class="pt">Array[Property]</span> <span class="d">= …</span></span></div>
+</article>
+</div>
+<div class="method-list"><div class="mlabel">Trait methods</div>
+<article class="api-item" id="m-ical-TzRule-equal">
+<div class="sig"><span class="kw">pub</span> <span class="kw">fn</span> <span class="name">TzRule::equal</span>(Self, Self) -&gt; Bool</div>
+<div class="doc"><p>Structural equality from <code>Eq</code>.</p></div>
+
+</article>
+<article class="api-item" id="m-ical-TzRule-not_equal">
+<div class="sig"><span class="kw">pub</span> <span class="kw">fn</span> <span class="name">TzRule::not_equal</span>(Self, Self) -&gt; Bool</div>
+<div class="doc"><p>The negation of <code>equal</code>, from <code>Eq</code>.</p></div>
+
+</article>
+<article class="api-item" id="m-ical-TzRule-to_repr">
+<div class="sig"><span class="kw">pub</span> <span class="kw">fn</span> <span class="name">TzRule::to_repr</span>(Self) -&gt; @debug.Repr</div>
+<div class="doc"><p>The debug representation, from <code>Debug</code>.</p></div>
+
+</article>
+</div>
+</section>
+<section class="api-type" id="type-ical-ValueKind">
+<div class="type-head"><h3>ValueKind</h3><span class="kind">enum</span></div>
+<div class="sig"><span class="kw">pub</span>(all) <span class="kw">enum</span> <span class="name">ValueKind</span></div>
+<div class="doc"><p>RFC 5545 §3.3.11 value types.</p></div>
+<ul class="members"><li>Text</li><li>Date</li><li>DateTime</li><li>Duration</li><li>RRule</li><li>Period</li><li>Integer</li><li>Boolean</li><li>Uri</li><li>CalAddress</li><li>Binary</li><li>Float</li><li>Recur</li><li>UtcOffset</li><li>Other(String)</li></ul>
+<div class="method-list"><div class="mlabel">Trait methods</div>
+<article class="api-item" id="m-ical-ValueKind-equal">
+<div class="sig"><span class="kw">pub</span> <span class="kw">fn</span> <span class="name">ValueKind::equal</span>(Self, Self) -&gt; Bool</div>
+<div class="doc"><p>Structural equality from <code>Eq</code>.</p></div>
+
+</article>
+<article class="api-item" id="m-ical-ValueKind-not_equal">
+<div class="sig"><span class="kw">pub</span> <span class="kw">fn</span> <span class="name">ValueKind::not_equal</span>(Self, Self) -&gt; Bool</div>
+<div class="doc"><p>The negation of <code>equal</code>, from <code>Eq</code>.</p></div>
+
+</article>
+<article class="api-item" id="m-ical-ValueKind-to_repr">
+<div class="sig"><span class="kw">pub</span> <span class="kw">fn</span> <span class="name">ValueKind::to_repr</span>(Self) -&gt; @debug.Repr</div>
+<div class="doc"><p>The debug representation, from <code>Debug</code>.</p></div>
+
+</article>
+</div>
+</section>
+<div class="api-cat"><h3>Errors</h3></div>
+<section class="api-type" id="err-ical-Refused">
+<div class="type-head"><h3>Refused</h3><span class="kind">suberror</span></div>
+<div class="sig"><span class="kw">pub</span>(all) <span class="kw">suberror</span> <span class="name">Refused</span></div>
+<div class="doc"><p>Error raised when parsing, validating, or converting iCalendar data.</p></div>
+<ul class="members"><li>Malformed(String)</li><li>Unknown(String)</li><li>Limit(kind~ : String, got~ : Int32, max~ : Int32)</li><li>BadValue(String)</li></ul>
+<div class="method-list"><div class="mlabel">Trait methods</div>
+<article class="api-item" id="m-ical-Refused-equal">
+<div class="sig"><span class="kw">pub</span> <span class="kw">fn</span> <span class="name">Refused::equal</span>(Self, Self) -&gt; Bool</div>
+<div class="doc"><p>Structural equality from <code>Eq</code>.</p></div>
+
+</article>
+<article class="api-item" id="m-ical-Refused-not_equal">
+<div class="sig"><span class="kw">pub</span> <span class="kw">fn</span> <span class="name">Refused::not_equal</span>(Self, Self) -&gt; Bool</div>
+<div class="doc"><p>The negation of <code>equal</code>, from <code>Eq</code>.</p></div>
+
+</article>
+<article class="api-item" id="m-ical-Refused-output">
+<div class="sig"><span class="kw">pub</span> <span class="kw">fn</span> <span class="name">Refused::output</span>(Self, &amp;Logger) -&gt; Unit</div>
+<div class="doc"><p>Writes the text form to a logger, from <code>Show</code>.</p></div>
+
+</article>
+<article class="api-item" id="m-ical-Refused-to_repr">
+<div class="sig"><span class="kw">pub</span> <span class="kw">fn</span> <span class="name">Refused::to_repr</span>(Self) -&gt; @debug.Repr</div>
+<div class="doc"><p>The debug representation, from <code>Debug</code>.</p></div>
+
+</article>
+<article class="api-item" id="m-ical-Refused-to_string">
+<div class="sig"><span class="kw">pub</span> <span class="kw">fn</span> <span class="name">Refused::to_string</span>(Self) -&gt; String</div>
+<div class="doc"><p>The text form, as a <code>String</code>, from <code>Show</code>.</p></div>
+
+</article>
+</div>
+</section>
+<div class="api-cat" id="fn-ical"><h3>Functions</h3></div>
+<article class="api-item" id="fn-ical-datetime_from_zoned">
+<div class="sig"><span class="kw">pub</span> <span class="kw">fn</span> <span class="name">datetime_from_zoned</span>(@zone.ZonedDateTime) -&gt; ICalDateTime</div>
+<div class="doc"><p>Build a zoned <code>ICalDateTime</code> from a <code>@zone.ZonedDateTime</code>.</p></div>
+<div class="params"><span class="p"><b>zdt</b> <span class="pt">@zone.ZonedDateTime</span></span></div>
+</article>
+<article class="api-item" id="fn-ical-datetime_to_moment">
+<div class="sig"><span class="kw">pub</span> <span class="kw">fn</span> <span class="name">datetime_to_moment</span>(ICalDateTime, tz? : @zone.Tz) -&gt; @moondate.Moment <span class="kw">raise</span> Refused</div>
+<div class="doc"><p>Convert an <code>ICalDateTime</code> to <code>@moondate.Moment</code>.</p></div>
+<div class="params"><span class="p"><b>dt</b> <span class="pt">ICalDateTime</span></span><span class="p"><b>tz?</b> <span class="pt">@zone.Tz</span></span></div>
+</article>
+<article class="api-item" id="fn-ical-escape_param">
+<div class="sig"><span class="kw">pub</span> <span class="kw">fn</span> <span class="name">escape_param</span>(StringView) -&gt; String</div>
+<div class="doc"><p>Escape a parameter value according to RFC 6868 (<code>^</code>, <code>\n</code>, <code>"</code>).</p></div>
+<div class="params"><span class="p"><b>value</b> <span class="pt">StringView</span></span></div>
+</article>
+<article class="api-item" id="fn-ical-escape_text">
+<div class="sig"><span class="kw">pub</span> <span class="kw">fn</span> <span class="name">escape_text</span>(StringView) -&gt; String</div>
+<div class="doc"><p>Escape an iCalendar <code>TEXT</code> value (<code>\\</code>, <code>\;</code>, <code>\,</code>, <code>\n</code>).</p></div>
+<div class="params"><span class="p"><b>s</b> <span class="pt">StringView</span></span></div>
+</article>
+<article class="api-item" id="fn-ical-find_param">
+<div class="sig"><span class="kw">pub</span> <span class="kw">fn</span> <span class="name">find_param</span>(Array[Param], StringView) -&gt; Param?</div>
+<div class="doc"><p>Case-insensitive lookup of a parameter by name.</p></div>
+<div class="params"><span class="p"><b>params</b> <span class="pt">Array[Param]</span></span><span class="p"><b>name</b> <span class="pt">StringView</span></span></div>
+</article>
+<article class="api-item" id="fn-ical-fold">
+<div class="sig"><span class="kw">pub</span> <span class="kw">fn</span> <span class="name">fold</span>(StringView, limit? : Int32) -&gt; String</div>
+<div class="doc"><p>Fold a single logical content line so no physical line exceeds <code>limit</code> UTF-8 octets. Splits happen strictly on Unicode codepoint boundaries and use CRLF followed by a single ASCII space (<code>\r\n </code>).</p></div>
+<div class="params"><span class="p"><b>line</b> <span class="pt">StringView</span></span><span class="p"><b>limit~</b> <span class="pt">Int32</span> <span class="d">= …</span></span></div>
+</article>
+<article class="api-item" id="fn-ical-fold_lines">
+<div class="sig"><span class="kw">pub</span> <span class="kw">fn</span> <span class="name">fold_lines</span>(Array[String], limit? : Int32) -&gt; String</div>
+<div class="doc"><p>Fold a sequence of logical content lines and terminate every physical line with CRLF (<code>\r\n</code>).</p></div>
+<div class="params"><span class="p"><b>lines</b> <span class="pt">Array[String]</span></span><span class="p"><b>limit~</b> <span class="pt">Int32</span> <span class="d">= …</span></span></div>
+</article>
+<article class="api-item" id="fn-ical-format_bool">
+<div class="sig"><span class="kw">pub</span> <span class="kw">fn</span> <span class="name">format_bool</span>(Bool) -&gt; String</div>
+<div class="doc"><p>Format an iCalendar <code>BOOLEAN</code>.</p></div>
+<div class="params"><span class="p"><b>b</b> <span class="pt">Bool</span></span></div>
+</article>
+<article class="api-item" id="fn-ical-format_date">
+<div class="sig"><span class="kw">pub</span> <span class="kw">fn</span> <span class="name">format_date</span>(@moondate.Date) -&gt; String</div>
+<div class="doc"><p>Format a <code>Date</code> as iCalendar <code>YYYYMMDD</code>.</p></div>
+<div class="params"><span class="p"><b>d</b> <span class="pt">@moondate.Date</span></span></div>
+</article>
+<article class="api-item" id="fn-ical-format_datetime">
+<div class="sig"><span class="kw">pub</span> <span class="kw">fn</span> <span class="name">format_datetime</span>(ICalDateTime) -&gt; (String, String?)</div>
+<div class="doc"><p>Format an <code>ICalDateTime</code> into <code>(value, optional tzid)</code>.</p></div>
+<div class="params"><span class="p"><b>dt</b> <span class="pt">ICalDateTime</span></span></div>
+</article>
+<article class="api-item" id="fn-ical-format_duration">
+<div class="sig"><span class="kw">pub</span> <span class="kw">fn</span> <span class="name">format_duration</span>(@moondate.Period) -&gt; String</div>
+<div class="doc"><p>Format a <code>@moondate.Period</code> as an iCalendar <code>DURATION</code>.</p></div>
+<div class="params"><span class="p"><b>p</b> <span class="pt">@moondate.Period</span></span></div>
+</article>
+<article class="api-item" id="fn-ical-format_int">
+<div class="sig"><span class="kw">pub</span> <span class="kw">fn</span> <span class="name">format_int</span>(Int32) -&gt; String</div>
+<div class="doc"><p>Format an iCalendar <code>INTEGER</code>.</p></div>
+<div class="params"><span class="p"><b>n</b> <span class="pt">Int32</span></span></div>
+</article>
+<article class="api-item" id="fn-ical-format_param_value">
+<div class="sig"><span class="kw">pub</span> <span class="kw">fn</span> <span class="name">format_param_value</span>(StringView) -&gt; String</div>
+<div class="doc"><p>Format a single parameter value using RFC 6868 escaping and quoting when required.</p></div>
+<div class="params"><span class="p"><b>value</b> <span class="pt">StringView</span></span></div>
+</article>
+<article class="api-item" id="fn-ical-format_period">
+<div class="sig"><span class="kw">pub</span> <span class="kw">fn</span> <span class="name">format_period</span>(ICalDateTime, ICalPeriodEnd) -&gt; String</div>
+<div class="doc"><p>Format an iCalendar <code>PERIOD</code>.</p></div>
+<div class="params"><span class="p"><b>start</b> <span class="pt">ICalDateTime</span></span><span class="p"><b>end</b> <span class="pt">ICalPeriodEnd</span></span></div>
+</article>
+<article class="api-item" id="fn-ical-format_rrule">
+<div class="sig"><span class="kw">pub</span> <span class="kw">fn</span> <span class="name">format_rrule</span>(@rrule.RRule) -&gt; String</div>
+<div class="doc"><p>Format an <code>@rrule.RRule</code> as an iCalendar <code>RRULE</code> value.</p></div>
+<div class="params"><span class="p"><b>r</b> <span class="pt">@rrule.RRule</span></span></div>
+</article>
+<article class="api-item" id="fn-ical-format_time">
+<div class="sig"><span class="kw">pub</span> <span class="kw">fn</span> <span class="name">format_time</span>(@moondate.Time, utc? : Bool) -&gt; String</div>
+<div class="doc"><p>Format a <code>Time</code> as iCalendar <code>HHMMSS[Z]</code>.</p></div>
+<div class="params"><span class="p"><b>t</b> <span class="pt">@moondate.Time</span></span><span class="p"><b>utc~</b> <span class="pt">Bool</span> <span class="d">= …</span></span></div>
+</article>
+<article class="api-item" id="fn-ical-join_list">
+<div class="sig"><span class="kw">pub</span> <span class="kw">fn</span> <span class="name">join_list</span>(Array[String]) -&gt; String</div>
+<div class="doc"><p>Join a list of text items with escaped commas.</p></div>
+<div class="params"><span class="p"><b>items</b> <span class="pt">Array[String]</span></span></div>
+</article>
+<article class="api-item" id="fn-ical-param_value">
+<div class="sig"><span class="kw">pub</span> <span class="kw">fn</span> <span class="name">param_value</span>(Array[Param], StringView) -&gt; String?</div>
+<div class="doc"><p>First value of a named parameter (case-insensitive).</p></div>
+<div class="params"><span class="p"><b>params</b> <span class="pt">Array[Param]</span></span><span class="p"><b>name</b> <span class="pt">StringView</span></span></div>
+</article>
+<article class="api-item" id="fn-ical-parse">
+<div class="sig"><span class="kw">pub</span> <span class="kw">fn</span> <span class="name">parse</span>(StringView, limits? : ParseLimits) -&gt; Calendar <span class="kw">raise</span> Refused</div>
+<div class="doc"><p>Parse an RFC 5545 / 5546 / 7986 iCalendar document into a <code>Calendar</code>.</p></div>
+<div class="params"><span class="p"><b>input</b> <span class="pt">StringView</span></span><span class="p"><b>limits~</b> <span class="pt">ParseLimits</span> <span class="d">= …</span></span></div>
+</article>
+<article class="api-item" id="fn-ical-parse_bool">
+<div class="sig"><span class="kw">pub</span> <span class="kw">fn</span> <span class="name">parse_bool</span>(StringView) -&gt; Bool <span class="kw">raise</span> Refused</div>
+<div class="doc"><p>Parse an iCalendar <code>BOOLEAN</code> (<code>TRUE</code> / <code>FALSE</code>).</p></div>
+<div class="params"><span class="p"><b>s</b> <span class="pt">StringView</span></span></div>
+</article>
+<article class="api-item" id="fn-ical-parse_date">
+<div class="sig"><span class="kw">pub</span> <span class="kw">fn</span> <span class="name">parse_date</span>(StringView) -&gt; @moondate.Date <span class="kw">raise</span> Refused</div>
+<div class="doc"><p>Parse an iCalendar <code>DATE</code> (<code>YYYYMMDD</code>).</p></div>
+<div class="params"><span class="p"><b>s</b> <span class="pt">StringView</span></span></div>
+</article>
+<article class="api-item" id="fn-ical-parse_datetime">
+<div class="sig"><span class="kw">pub</span> <span class="kw">fn</span> <span class="name">parse_datetime</span>(StringView, tzid? : String) -&gt; ICalDateTime <span class="kw">raise</span> Refused</div>
+<div class="doc"><p>Parse an iCalendar <code>DATE</code> or <code>DATE-TIME</code> (<code>YYYYMMDD</code>, <code>YYYYMMDDTHHMMSS[Z]</code>).</p></div>
+<div class="params"><span class="p"><b>s</b> <span class="pt">StringView</span></span><span class="p"><b>tzid?</b> <span class="pt">String</span></span></div>
+</article>
+<article class="api-item" id="fn-ical-parse_duration">
+<div class="sig"><span class="kw">pub</span> <span class="kw">fn</span> <span class="name">parse_duration</span>(StringView) -&gt; @moondate.Period <span class="kw">raise</span> Refused</div>
+<div class="doc"><p>Parse an iCalendar <code>DURATION</code> via <code>@period.parse</code>.</p></div>
+<div class="params"><span class="p"><b>s</b> <span class="pt">StringView</span></span></div>
+</article>
+<article class="api-item" id="fn-ical-parse_int">
+<div class="sig"><span class="kw">pub</span> <span class="kw">fn</span> <span class="name">parse_int</span>(StringView) -&gt; Int32 <span class="kw">raise</span> Refused</div>
+<div class="doc"><p>Parse an iCalendar <code>INTEGER</code>.</p></div>
+<div class="params"><span class="p"><b>s</b> <span class="pt">StringView</span></span></div>
+</article>
+<article class="api-item" id="fn-ical-parse_params">
+<div class="sig"><span class="kw">pub</span> <span class="kw">fn</span> <span class="name">parse_params</span>(StringView) -&gt; Array[Param] <span class="kw">raise</span> Refused</div>
+<div class="doc"><p>Parse a parameter section (everything between property name and first unquoted <code>:</code>), such as <code>;TZID=UTC;CN="Doe, Jane"</code>.</p></div>
+<div class="params"><span class="p"><b>raw</b> <span class="pt">StringView</span></span></div>
+</article>
+<article class="api-item" id="fn-ical-parse_period">
+<div class="sig"><span class="kw">pub</span> <span class="kw">fn</span> <span class="name">parse_period</span>(StringView) -&gt; (ICalDateTime, ICalPeriodEnd) <span class="kw">raise</span> Refused</div>
+<div class="doc"><p>Parse an iCalendar <code>PERIOD</code> (<code>start/end</code> or <code>start/duration</code>).</p></div>
+<div class="params"><span class="p"><b>s</b> <span class="pt">StringView</span></span></div>
+</article>
+<article class="api-item" id="fn-ical-parse_rrule">
+<div class="sig"><span class="kw">pub</span> <span class="kw">fn</span> <span class="name">parse_rrule</span>(StringView) -&gt; @rrule.RRule <span class="kw">raise</span> Refused</div>
+<div class="doc"><p>Parse an iCalendar <code>RRULE</code> via <code>@rrule.RRule::parse</code>.</p></div>
+<div class="params"><span class="p"><b>s</b> <span class="pt">StringView</span></span></div>
+</article>
+<article class="api-item" id="fn-ical-parse_time">
+<div class="sig"><span class="kw">pub</span> <span class="kw">fn</span> <span class="name">parse_time</span>(StringView) -&gt; (@moondate.Time, Bool) <span class="kw">raise</span> Refused</div>
+<div class="doc"><p>Parse an iCalendar <code>TIME</code> (<code>HHMMSS[Z]</code>). Returns <code>(time, is_utc)</code>.</p></div>
+<div class="params"><span class="p"><b>s</b> <span class="pt">StringView</span></span></div>
+</article>
+<article class="api-item" id="fn-ical-split_list">
+<div class="sig"><span class="kw">pub</span> <span class="kw">fn</span> <span class="name">split_list</span>(StringView) -&gt; Array[String]</div>
+<div class="doc"><p>Split a comma-separated iCalendar text list respecting backslash escapes.</p></div>
+<div class="params"><span class="p"><b>s</b> <span class="pt">StringView</span></span></div>
+</article>
+<article class="api-item" id="fn-ical-unescape_param">
+<div class="sig"><span class="kw">pub</span> <span class="kw">fn</span> <span class="name">unescape_param</span>(StringView) -&gt; String</div>
+<div class="doc"><p>Unescape an RFC 6868 parameter value (<code>^^</code> -&gt; <code>^</code>, <code>^n</code> -&gt; <code>\n</code>, <code>^'</code> -&gt; <code>"</code>).</p></div>
+<div class="params"><span class="p"><b>value</b> <span class="pt">StringView</span></span></div>
+</article>
+<article class="api-item" id="fn-ical-unescape_text">
+<div class="sig"><span class="kw">pub</span> <span class="kw">fn</span> <span class="name">unescape_text</span>(StringView) -&gt; String</div>
+<div class="doc"><p>Unescape an iCalendar <code>TEXT</code> value.</p></div>
+<div class="params"><span class="p"><b>s</b> <span class="pt">StringView</span></span></div>
+</article>
+<article class="api-item" id="fn-ical-unfold">
+<div class="sig"><span class="kw">pub</span> <span class="kw">fn</span> <span class="name">unfold</span>(StringView) -&gt; Array[String]</div>
+<div class="doc"><p>Unfold RFC 5545 content lines (normalizing both CRLF and LF endings) and join continuation lines beginning with a single SP or HTAB.</p></div>
+<div class="params"><span class="p"><b>input</b> <span class="pt">StringView</span></span></div>
+</article>
+<article class="api-item" id="fn-ical-unfold_text">
+<div class="sig"><span class="kw">pub</span> <span class="kw">fn</span> <span class="name">unfold_text</span>(StringView) -&gt; String</div>
+<div class="doc"><p>Unfold RFC 5545 text back into a single <code>\r\n</code>-joined string.</p></div>
+<div class="params"><span class="p"><b>input</b> <span class="pt">StringView</span></span></div>
+</article>
+<article class="api-item" id="fn-ical-utf8_len">
+<div class="sig"><span class="kw">pub</span> <span class="kw">fn</span> <span class="name">utf8_len</span>(Char) -&gt; Int32</div>
+<div class="doc"><p>Return the UTF-8 byte length (1..4) of a Unicode scalar value.</p></div>
+<div class="params"><span class="p"><b>ch</b> <span class="pt">Char</span></span></div>
+</article>
+<div class="api-cat" id="const-ical"><h3>Constants</h3></div>
+<article class="api-item" id="const-ical-max_line_octets">
+<div class="sig"><span class="kw">pub</span> <span class="kw">let</span> <span class="name">max_line_octets</span> : Int32</div>
+<div class="doc"><p>Maximum line length in UTF-8 octets per RFC 5545 §3.1.</p></div>
+
+</article>
+</section>
+<section class="api-pkg" id="pkg-jscal">
+<header>
+<h2><span class="mono">@jscal</span></h2>
+<div class="imp">import { "moonbitstack/moondate/jscal" }</div>
+</header>
+<div class="api-cat"><h3>Types</h3></div>
+<section class="api-type" id="type-jscal-Alert">
+<div class="type-head"><h3>Alert</h3><span class="kind">struct</span></div>
+<div class="sig"><span class="kw">pub</span>(all) <span class="kw">struct</span> <span class="name">Alert</span></div>
+<div class="doc"><p>Reminder/alert object (<code>Alert</code>).</p></div>
+<ul class="members"><li><b>trigger</b> : <span class="pt">String</span></li><li><b>action</b> : <span class="pt">String</span></li><li><b>description</b> : <span class="pt">String?</span></li><li><b>related_to</b> : <span class="pt">Map[String, Relation]</span></li></ul>
+<div class="method-list"><div class="mlabel">Trait methods</div>
+<article class="api-item" id="m-jscal-Alert-equal">
+<div class="sig"><span class="kw">pub</span> <span class="kw">fn</span> <span class="name">Alert::equal</span>(Self, Self) -&gt; Bool</div>
+<div class="doc"><p>Structural equality from <code>Eq</code>.</p></div>
+
+</article>
+<article class="api-item" id="m-jscal-Alert-not_equal">
+<div class="sig"><span class="kw">pub</span> <span class="kw">fn</span> <span class="name">Alert::not_equal</span>(Self, Self) -&gt; Bool</div>
+<div class="doc"><p>The negation of <code>equal</code>, from <code>Eq</code>.</p></div>
+
+</article>
+<article class="api-item" id="m-jscal-Alert-to_repr">
+<div class="sig"><span class="kw">pub</span> <span class="kw">fn</span> <span class="name">Alert::to_repr</span>(Self) -&gt; @debug.Repr</div>
+<div class="doc"><p>The debug representation, from <code>Debug</code>.</p></div>
+
+</article>
+</div>
+</section>
+<section class="api-type" id="type-jscal-FreeBusyStatus">
+<div class="type-head"><h3>FreeBusyStatus</h3><span class="kind">enum</span></div>
+<div class="sig"><span class="kw">pub</span>(all) <span class="kw">enum</span> <span class="name">FreeBusyStatus</span></div>
+<div class="doc"><p>Free/busy transparency (<code>freeBusyStatus</code> in RFC 8984).</p></div>
+<ul class="members"><li>Free</li><li>Busy</li><li>Custom(String)</li></ul>
+<div class="method-list"><div class="mlabel">Trait methods</div>
+<article class="api-item" id="m-jscal-FreeBusyStatus-equal">
+<div class="sig"><span class="kw">pub</span> <span class="kw">fn</span> <span class="name">FreeBusyStatus::equal</span>(Self, Self) -&gt; Bool</div>
+<div class="doc"><p>Structural equality from <code>Eq</code>.</p></div>
+
+</article>
+<article class="api-item" id="m-jscal-FreeBusyStatus-not_equal">
+<div class="sig"><span class="kw">pub</span> <span class="kw">fn</span> <span class="name">FreeBusyStatus::not_equal</span>(Self, Self) -&gt; Bool</div>
+<div class="doc"><p>The negation of <code>equal</code>, from <code>Eq</code>.</p></div>
+
+</article>
+<article class="api-item" id="m-jscal-FreeBusyStatus-to_repr">
+<div class="sig"><span class="kw">pub</span> <span class="kw">fn</span> <span class="name">FreeBusyStatus::to_repr</span>(Self) -&gt; @debug.Repr</div>
+<div class="doc"><p>The debug representation, from <code>Debug</code>.</p></div>
+
+</article>
+</div>
+</section>
+<section class="api-type" id="type-jscal-JsEvent">
+<div class="type-head"><h3>JsEvent</h3><span class="kind">struct</span></div>
+<div class="sig"><span class="kw">pub</span>(all) <span class="kw">struct</span> <span class="name">JsEvent</span></div>
+<div class="doc"><p>RFC 8984 <code>Event</code> object.</p></div>
+<ul class="members"><li><b>uid</b> : <span class="pt">String</span></li><li><b>title</b> : <span class="pt">String?</span></li><li><b>description</b> : <span class="pt">String?</span></li><li><b>start</b> : <span class="pt">String?</span></li><li><b>duration</b> : <span class="pt">String?</span></li><li><b>time_zone</b> : <span class="pt">String?</span></li><li><b>status</b> : <span class="pt">Status?</span></li><li><b>privacy</b> : <span class="pt">Privacy?</span></li><li><b>free_busy_status</b> : <span class="pt">FreeBusyStatus?</span></li><li><b>priority</b> : <span class="pt">Int32?</span></li><li><b>categories</b> : <span class="pt">Array[String]</span></li><li><b>color</b> : <span class="pt">String?</span></li><li><b>recurrence_rules</b> : <span class="pt">Array[String]</span></li><li><b>excluded_recurrence_rules</b> : <span class="pt">Array[String]</span></li><li><b>recurrence_overrides</b> : <span class="pt">Map[String, PatchObject]</span></li><li><b>locations</b> : <span class="pt">Map[String, Location]</span></li><li><b>virtual_locations</b> : <span class="pt">Map[String, VirtualLocation]</span></li><li><b>participants</b> : <span class="pt">Map[String, Participant]</span></li><li><b>alerts</b> : <span class="pt">Map[String, Alert]</span></li><li><b>links</b> : <span class="pt">Map[String, Link]</span></li><li><b>extra</b> : <span class="pt">Map[String, @json.Json]</span></li></ul>
+<div class="method-list"><div class="mlabel">Methods</div>
+<article class="api-item" id="m-jscal-JsEvent-new">
+<div class="sig"><span class="kw">pub</span> <span class="kw">fn</span> <span class="name">JsEvent::new</span>(String, title? : String, description? : String, start? : String, duration? : String, time_zone? : String, status? : Status, privacy? : Privacy, free_busy_status? : FreeBusyStatus, priority? : Int32, categories? : Array[String], color? : String, recurrence_rules? : Array[String], excluded_recurrence_rules? : Array[String], recurrence_overrides? : Map[String, PatchObject], locations? : Map[String, Location], virtual_locations? : Map[String, VirtualLocation], participants? : Map[String, Participant], alerts? : Map[String, Alert], links? : Map[String, Link], extra? : Map[String, @json.Json]) -&gt; Self</div>
+<div class="doc"><p>Creates a new RFC 8984 <code>JSCalendar</code> <code>Event</code> object identified by <code>uid</code>.</p></div>
+<div class="params"><span class="p"><b>uid</b> <span class="pt">String</span></span><span class="p"><b>title?</b> <span class="pt">String</span></span><span class="p"><b>description?</b> <span class="pt">String</span></span><span class="p"><b>start?</b> <span class="pt">String</span></span><span class="p"><b>duration?</b> <span class="pt">String</span></span><span class="p"><b>time_zone?</b> <span class="pt">String</span></span><span class="p"><b>status?</b> <span class="pt">Status</span></span><span class="p"><b>privacy?</b> <span class="pt">Privacy</span></span><span class="p"><b>free_busy_status?</b> <span class="pt">FreeBusyStatus</span></span><span class="p"><b>priority?</b> <span class="pt">Int32</span></span><span class="p"><b>categories~</b> <span class="pt">Array[String]</span> <span class="d">= …</span></span><span class="p"><b>color?</b> <span class="pt">String</span></span><span class="p"><b>recurrence_rules~</b> <span class="pt">Array[String]</span> <span class="d">= …</span></span><span class="p"><b>excluded_recurrence_rules~</b> <span class="pt">Array[String]</span> <span class="d">= …</span></span><span class="p"><b>recurrence_overrides~</b> <span class="pt">Map[String, PatchObject]</span> <span class="d">= …</span></span><span class="p"><b>locations~</b> <span class="pt">Map[String, Location]</span> <span class="d">= …</span></span><span class="p"><b>virtual_locations~</b> <span class="pt">Map[String, VirtualLocation]</span> <span class="d">= …</span></span><span class="p"><b>participants~</b> <span class="pt">Map[String, Participant]</span> <span class="d">= …</span></span><span class="p"><b>alerts~</b> <span class="pt">Map[String, Alert]</span> <span class="d">= …</span></span><span class="p"><b>links~</b> <span class="pt">Map[String, Link]</span> <span class="d">= …</span></span><span class="p"><b>extra~</b> <span class="pt">Map[String, @json.Json]</span> <span class="d">= …</span></span></div>
+</article>
+</div>
+<div class="method-list"><div class="mlabel">Trait methods</div>
+<article class="api-item" id="m-jscal-JsEvent-equal">
+<div class="sig"><span class="kw">pub</span> <span class="kw">fn</span> <span class="name">JsEvent::equal</span>(Self, Self) -&gt; Bool</div>
+<div class="doc"><p>Structural equality from <code>Eq</code>.</p></div>
+
+</article>
+<article class="api-item" id="m-jscal-JsEvent-not_equal">
+<div class="sig"><span class="kw">pub</span> <span class="kw">fn</span> <span class="name">JsEvent::not_equal</span>(Self, Self) -&gt; Bool</div>
+<div class="doc"><p>The negation of <code>equal</code>, from <code>Eq</code>.</p></div>
+
+</article>
+<article class="api-item" id="m-jscal-JsEvent-to_repr">
+<div class="sig"><span class="kw">pub</span> <span class="kw">fn</span> <span class="name">JsEvent::to_repr</span>(Self) -&gt; @debug.Repr</div>
+<div class="doc"><p>The debug representation, from <code>Debug</code>.</p></div>
+
+</article>
+</div>
+</section>
+<section class="api-type" id="type-jscal-JsGroup">
+<div class="type-head"><h3>JsGroup</h3><span class="kind">struct</span></div>
+<div class="sig"><span class="kw">pub</span>(all) <span class="kw">struct</span> <span class="name">JsGroup</span></div>
+<div class="doc"><p>RFC 8984 <code>Group</code> object containing nested events or tasks.</p></div>
+<ul class="members"><li><b>uid</b> : <span class="pt">String</span></li><li><b>title</b> : <span class="pt">String?</span></li><li><b>description</b> : <span class="pt">String?</span></li><li><b>entries</b> : <span class="pt">Array[JsObject]</span></li><li><b>source</b> : <span class="pt">String?</span></li><li><b>extra</b> : <span class="pt">Map[String, @json.Json]</span></li></ul>
+<div class="method-list"><div class="mlabel">Trait methods</div>
+<article class="api-item" id="m-jscal-JsGroup-equal">
+<div class="sig"><span class="kw">pub</span> <span class="kw">fn</span> <span class="name">JsGroup::equal</span>(Self, Self) -&gt; Bool</div>
+<div class="doc"><p>Structural equality from <code>Eq</code>.</p></div>
+
+</article>
+<article class="api-item" id="m-jscal-JsGroup-not_equal">
+<div class="sig"><span class="kw">pub</span> <span class="kw">fn</span> <span class="name">JsGroup::not_equal</span>(Self, Self) -&gt; Bool</div>
+<div class="doc"><p>The negation of <code>equal</code>, from <code>Eq</code>.</p></div>
+
+</article>
+<article class="api-item" id="m-jscal-JsGroup-to_repr">
+<div class="sig"><span class="kw">pub</span> <span class="kw">fn</span> <span class="name">JsGroup::to_repr</span>(Self) -&gt; @debug.Repr</div>
+<div class="doc"><p>The debug representation, from <code>Debug</code>.</p></div>
+
+</article>
+</div>
+</section>
+<section class="api-type" id="type-jscal-JsObject">
+<div class="type-head"><h3>JsObject</h3><span class="kind">enum</span></div>
+<div class="sig"><span class="kw">pub</span>(all) <span class="kw">enum</span> <span class="name">JsObject</span></div>
+<div class="doc"><p>Top-level RFC 8984 JSCalendar object.</p></div>
+<ul class="members"><li>Event(JsEvent)</li><li>Task(JsTask)</li><li>Group(JsGroup)</li></ul>
+<div class="method-list"><div class="mlabel">Methods</div>
+<article class="api-item" id="m-jscal-JsObject-from_json_value">
+<div class="sig"><span class="kw">pub</span> <span class="kw">fn</span> <span class="name">JsObject::from_json_value</span>(@json.Json) -&gt; Self <span class="kw">raise</span> Refused</div>
+<div class="doc"><p>Decode a <code>@json.Json</code> value into a <code>JsObject</code>.</p></div>
+<div class="params"><span class="p"><b>v</b> <span class="pt">@json.Json</span></span></div>
+</article>
+<article class="api-item" id="m-jscal-JsObject-to_json">
+<div class="sig"><span class="kw">pub</span> <span class="kw">fn</span> <span class="name">JsObject::to_json</span>(Self) -&gt; @json.Json</div>
+<div class="doc"><p>Encode a <code>JsObject</code> as <code>@json.Json</code>.</p></div>
+
+</article>
+<article class="api-item" id="m-jscal-JsObject-to_json_string">
+<div class="sig"><span class="kw">pub</span> <span class="kw">fn</span> <span class="name">JsObject::to_json_string</span>(Self) -&gt; String</div>
+<div class="doc"><p>Serialize a <code>JsObject</code> to a JSON string.</p></div>
+
+</article>
+</div>
+<div class="method-list"><div class="mlabel">Trait methods</div>
+<article class="api-item" id="m-jscal-JsObject-equal">
+<div class="sig"><span class="kw">pub</span> <span class="kw">fn</span> <span class="name">JsObject::equal</span>(Self, Self) -&gt; Bool</div>
+<div class="doc"><p>Structural equality from <code>Eq</code>.</p></div>
+
+</article>
+<article class="api-item" id="m-jscal-JsObject-not_equal">
+<div class="sig"><span class="kw">pub</span> <span class="kw">fn</span> <span class="name">JsObject::not_equal</span>(Self, Self) -&gt; Bool</div>
+<div class="doc"><p>The negation of <code>equal</code>, from <code>Eq</code>.</p></div>
+
+</article>
+<article class="api-item" id="m-jscal-JsObject-to_repr">
+<div class="sig"><span class="kw">pub</span> <span class="kw">fn</span> <span class="name">JsObject::to_repr</span>(Self) -&gt; @debug.Repr</div>
+<div class="doc"><p>The debug representation, from <code>Debug</code>.</p></div>
+
+</article>
+</div>
+</section>
+<section class="api-type" id="type-jscal-JsTask">
+<div class="type-head"><h3>JsTask</h3><span class="kind">struct</span></div>
+<div class="sig"><span class="kw">pub</span>(all) <span class="kw">struct</span> <span class="name">JsTask</span></div>
+<div class="doc"><p>RFC 8984 <code>Task</code> object.</p></div>
+<ul class="members"><li><b>uid</b> : <span class="pt">String</span></li><li><b>title</b> : <span class="pt">String?</span></li><li><b>description</b> : <span class="pt">String?</span></li><li><b>start</b> : <span class="pt">String?</span></li><li><b>due</b> : <span class="pt">String?</span></li><li><b>duration</b> : <span class="pt">String?</span></li><li><b>estimated_duration</b> : <span class="pt">String?</span></li><li><b>time_zone</b> : <span class="pt">String?</span></li><li><b>status</b> : <span class="pt">Status?</span></li><li><b>privacy</b> : <span class="pt">Privacy?</span></li><li><b>free_busy_status</b> : <span class="pt">FreeBusyStatus?</span></li><li><b>priority</b> : <span class="pt">Int32?</span></li><li><b>percent_complete</b> : <span class="pt">Int32?</span></li><li><b>progress</b> : <span class="pt">String?</span></li><li><b>categories</b> : <span class="pt">Array[String]</span></li><li><b>color</b> : <span class="pt">String?</span></li><li><b>recurrence_rules</b> : <span class="pt">Array[String]</span></li><li><b>excluded_recurrence_rules</b> : <span class="pt">Array[String]</span></li><li><b>recurrence_overrides</b> : <span class="pt">Map[String, PatchObject]</span></li><li><b>locations</b> : <span class="pt">Map[String, Location]</span></li><li><b>virtual_locations</b> : <span class="pt">Map[String, VirtualLocation]</span></li><li><b>participants</b> : <span class="pt">Map[String, Participant]</span></li><li><b>alerts</b> : <span class="pt">Map[String, Alert]</span></li><li><b>links</b> : <span class="pt">Map[String, Link]</span></li><li><b>extra</b> : <span class="pt">Map[String, @json.Json]</span></li></ul>
+<div class="method-list"><div class="mlabel">Methods</div>
+<article class="api-item" id="m-jscal-JsTask-new">
+<div class="sig"><span class="kw">pub</span> <span class="kw">fn</span> <span class="name">JsTask::new</span>(String, title? : String, description? : String, start? : String, due? : String, duration? : String, estimated_duration? : String, time_zone? : String, status? : Status, privacy? : Privacy, free_busy_status? : FreeBusyStatus, priority? : Int32, percent_complete? : Int32, progress? : String, categories? : Array[String], color? : String, recurrence_rules? : Array[String], excluded_recurrence_rules? : Array[String], recurrence_overrides? : Map[String, PatchObject], locations? : Map[String, Location], virtual_locations? : Map[String, VirtualLocation], participants? : Map[String, Participant], alerts? : Map[String, Alert], links? : Map[String, Link], extra? : Map[String, @json.Json]) -&gt; Self</div>
+<div class="doc"><p>Creates a new RFC 8984 <code>JSCalendar</code> <code>Task</code> object identified by <code>uid</code>.</p></div>
+<div class="params"><span class="p"><b>uid</b> <span class="pt">String</span></span><span class="p"><b>title?</b> <span class="pt">String</span></span><span class="p"><b>description?</b> <span class="pt">String</span></span><span class="p"><b>start?</b> <span class="pt">String</span></span><span class="p"><b>due?</b> <span class="pt">String</span></span><span class="p"><b>duration?</b> <span class="pt">String</span></span><span class="p"><b>estimated_duration?</b> <span class="pt">String</span></span><span class="p"><b>time_zone?</b> <span class="pt">String</span></span><span class="p"><b>status?</b> <span class="pt">Status</span></span><span class="p"><b>privacy?</b> <span class="pt">Privacy</span></span><span class="p"><b>free_busy_status?</b> <span class="pt">FreeBusyStatus</span></span><span class="p"><b>priority?</b> <span class="pt">Int32</span></span><span class="p"><b>percent_complete?</b> <span class="pt">Int32</span></span><span class="p"><b>progress?</b> <span class="pt">String</span></span><span class="p"><b>categories~</b> <span class="pt">Array[String]</span> <span class="d">= …</span></span><span class="p"><b>color?</b> <span class="pt">String</span></span><span class="p"><b>recurrence_rules~</b> <span class="pt">Array[String]</span> <span class="d">= …</span></span><span class="p"><b>excluded_recurrence_rules~</b> <span class="pt">Array[String]</span> <span class="d">= …</span></span><span class="p"><b>recurrence_overrides~</b> <span class="pt">Map[String, PatchObject]</span> <span class="d">= …</span></span><span class="p"><b>locations~</b> <span class="pt">Map[String, Location]</span> <span class="d">= …</span></span><span class="p"><b>virtual_locations~</b> <span class="pt">Map[String, VirtualLocation]</span> <span class="d">= …</span></span><span class="p"><b>participants~</b> <span class="pt">Map[String, Participant]</span> <span class="d">= …</span></span><span class="p"><b>alerts~</b> <span class="pt">Map[String, Alert]</span> <span class="d">= …</span></span><span class="p"><b>links~</b> <span class="pt">Map[String, Link]</span> <span class="d">= …</span></span><span class="p"><b>extra~</b> <span class="pt">Map[String, @json.Json]</span> <span class="d">= …</span></span></div>
+</article>
+</div>
+<div class="method-list"><div class="mlabel">Trait methods</div>
+<article class="api-item" id="m-jscal-JsTask-equal">
+<div class="sig"><span class="kw">pub</span> <span class="kw">fn</span> <span class="name">JsTask::equal</span>(Self, Self) -&gt; Bool</div>
+<div class="doc"><p>Structural equality from <code>Eq</code>.</p></div>
+
+</article>
+<article class="api-item" id="m-jscal-JsTask-not_equal">
+<div class="sig"><span class="kw">pub</span> <span class="kw">fn</span> <span class="name">JsTask::not_equal</span>(Self, Self) -&gt; Bool</div>
+<div class="doc"><p>The negation of <code>equal</code>, from <code>Eq</code>.</p></div>
+
+</article>
+<article class="api-item" id="m-jscal-JsTask-to_repr">
+<div class="sig"><span class="kw">pub</span> <span class="kw">fn</span> <span class="name">JsTask::to_repr</span>(Self) -&gt; @debug.Repr</div>
+<div class="doc"><p>The debug representation, from <code>Debug</code>.</p></div>
+
+</article>
+</div>
+</section>
+<section class="api-type" id="type-jscal-Link">
+<div class="type-head"><h3>Link</h3><span class="kind">struct</span></div>
+<div class="sig"><span class="kw">pub</span>(all) <span class="kw">struct</span> <span class="name">Link</span></div>
+<div class="doc"><p>External link object (<code>Link</code>).</p></div>
+<ul class="members"><li><b>href</b> : <span class="pt">String</span></li><li><b>content_type</b> : <span class="pt">String?</span></li><li><b>title</b> : <span class="pt">String?</span></li><li><b>rel</b> : <span class="pt">String?</span></li></ul>
+<div class="method-list"><div class="mlabel">Trait methods</div>
+<article class="api-item" id="m-jscal-Link-equal">
+<div class="sig"><span class="kw">pub</span> <span class="kw">fn</span> <span class="name">Link::equal</span>(Self, Self) -&gt; Bool</div>
+<div class="doc"><p>Structural equality from <code>Eq</code>.</p></div>
+
+</article>
+<article class="api-item" id="m-jscal-Link-not_equal">
+<div class="sig"><span class="kw">pub</span> <span class="kw">fn</span> <span class="name">Link::not_equal</span>(Self, Self) -&gt; Bool</div>
+<div class="doc"><p>The negation of <code>equal</code>, from <code>Eq</code>.</p></div>
+
+</article>
+<article class="api-item" id="m-jscal-Link-to_repr">
+<div class="sig"><span class="kw">pub</span> <span class="kw">fn</span> <span class="name">Link::to_repr</span>(Self) -&gt; @debug.Repr</div>
+<div class="doc"><p>The debug representation, from <code>Debug</code>.</p></div>
+
+</article>
+</div>
+</section>
+<section class="api-type" id="type-jscal-Location">
+<div class="type-head"><h3>Location</h3><span class="kind">struct</span></div>
+<div class="sig"><span class="kw">pub</span>(all) <span class="kw">struct</span> <span class="name">Location</span></div>
+<div class="doc"><p>Physical location object (<code>Location</code>).</p></div>
+<ul class="members"><li><b>name</b> : <span class="pt">String?</span></li><li><b>description</b> : <span class="pt">String?</span></li><li><b>coordinates</b> : <span class="pt">String?</span></li><li><b>time_zone</b> : <span class="pt">String?</span></li></ul>
+<div class="method-list"><div class="mlabel">Methods</div>
+<article class="api-item" id="m-jscal-Location-new">
+<div class="sig"><span class="kw">pub</span> <span class="kw">fn</span> <span class="name">Location::new</span>(name? : String, description? : String, coordinates? : String, time_zone? : String) -&gt; Self</div>
+<div class="doc"><p>Creates a new RFC 8984 <code>Location</code> descriptor.</p></div>
+<div class="params"><span class="p"><b>name?</b> <span class="pt">String</span></span><span class="p"><b>description?</b> <span class="pt">String</span></span><span class="p"><b>coordinates?</b> <span class="pt">String</span></span><span class="p"><b>time_zone?</b> <span class="pt">String</span></span></div>
+</article>
+</div>
+<div class="method-list"><div class="mlabel">Trait methods</div>
+<article class="api-item" id="m-jscal-Location-equal">
+<div class="sig"><span class="kw">pub</span> <span class="kw">fn</span> <span class="name">Location::equal</span>(Self, Self) -&gt; Bool</div>
+<div class="doc"><p>Structural equality from <code>Eq</code>.</p></div>
+
+</article>
+<article class="api-item" id="m-jscal-Location-not_equal">
+<div class="sig"><span class="kw">pub</span> <span class="kw">fn</span> <span class="name">Location::not_equal</span>(Self, Self) -&gt; Bool</div>
+<div class="doc"><p>The negation of <code>equal</code>, from <code>Eq</code>.</p></div>
+
+</article>
+<article class="api-item" id="m-jscal-Location-to_repr">
+<div class="sig"><span class="kw">pub</span> <span class="kw">fn</span> <span class="name">Location::to_repr</span>(Self) -&gt; @debug.Repr</div>
+<div class="doc"><p>The debug representation, from <code>Debug</code>.</p></div>
+
+</article>
+</div>
+</section>
+<section class="api-type" id="type-jscal-Participant">
+<div class="type-head"><h3>Participant</h3><span class="kind">struct</span></div>
+<div class="sig"><span class="kw">pub</span>(all) <span class="kw">struct</span> <span class="name">Participant</span></div>
+<div class="doc"><p>Meeting or task participant (<code>Participant</code>).</p></div>
+<ul class="members"><li><b>name</b> : <span class="pt">String?</span></li><li><b>email</b> : <span class="pt">String?</span></li><li><b>kind</b> : <span class="pt">String?</span></li><li><b>roles</b> : <span class="pt">Array[String]</span></li><li><b>participation_status</b> : <span class="pt">String?</span></li><li><b>rsvp</b> : <span class="pt">Bool?</span></li></ul>
+<div class="method-list"><div class="mlabel">Trait methods</div>
+<article class="api-item" id="m-jscal-Participant-equal">
+<div class="sig"><span class="kw">pub</span> <span class="kw">fn</span> <span class="name">Participant::equal</span>(Self, Self) -&gt; Bool</div>
+<div class="doc"><p>Structural equality from <code>Eq</code>.</p></div>
+
+</article>
+<article class="api-item" id="m-jscal-Participant-not_equal">
+<div class="sig"><span class="kw">pub</span> <span class="kw">fn</span> <span class="name">Participant::not_equal</span>(Self, Self) -&gt; Bool</div>
+<div class="doc"><p>The negation of <code>equal</code>, from <code>Eq</code>.</p></div>
+
+</article>
+<article class="api-item" id="m-jscal-Participant-to_repr">
+<div class="sig"><span class="kw">pub</span> <span class="kw">fn</span> <span class="name">Participant::to_repr</span>(Self) -&gt; @debug.Repr</div>
+<div class="doc"><p>The debug representation, from <code>Debug</code>.</p></div>
+
+</article>
+</div>
+</section>
+<section class="api-type" id="type-jscal-PatchObject">
+<div class="type-head"><h3>PatchObject</h3><span class="kind">struct</span></div>
+<div class="sig"><span class="kw">pub</span>(all) <span class="kw">struct</span> <span class="name">PatchObject</span></div>
+<div class="doc"><p>RFC 8984 JSON-Pointer patch object for <code>recurrenceOverrides</code>.</p></div>
+<ul class="members"><li><b>patches</b> : <span class="pt">Map[String, @json.Json]</span></li></ul>
+<div class="method-list"><div class="mlabel">Methods</div>
+<article class="api-item" id="m-jscal-PatchObject-new">
+<div class="sig"><span class="kw">pub</span> <span class="kw">fn</span> <span class="name">PatchObject::new</span>(patches? : Map[String, @json.Json]) -&gt; Self</div>
+<div class="doc"><p>Construct a <code>PatchObject</code>.</p></div>
+<div class="params"><span class="p"><b>patches~</b> <span class="pt">Map[String, @json.Json]</span> <span class="d">= …</span></span></div>
+</article>
+</div>
+<div class="method-list"><div class="mlabel">Trait methods</div>
+<article class="api-item" id="m-jscal-PatchObject-equal">
+<div class="sig"><span class="kw">pub</span> <span class="kw">fn</span> <span class="name">PatchObject::equal</span>(Self, Self) -&gt; Bool</div>
+<div class="doc"><p>Structural equality from <code>Eq</code>.</p></div>
+
+</article>
+<article class="api-item" id="m-jscal-PatchObject-not_equal">
+<div class="sig"><span class="kw">pub</span> <span class="kw">fn</span> <span class="name">PatchObject::not_equal</span>(Self, Self) -&gt; Bool</div>
+<div class="doc"><p>The negation of <code>equal</code>, from <code>Eq</code>.</p></div>
+
+</article>
+<article class="api-item" id="m-jscal-PatchObject-to_repr">
+<div class="sig"><span class="kw">pub</span> <span class="kw">fn</span> <span class="name">PatchObject::to_repr</span>(Self) -&gt; @debug.Repr</div>
+<div class="doc"><p>The debug representation, from <code>Debug</code>.</p></div>
+
+</article>
+</div>
+</section>
+<section class="api-type" id="type-jscal-Privacy">
+<div class="type-head"><h3>Privacy</h3><span class="kind">enum</span></div>
+<div class="sig"><span class="kw">pub</span>(all) <span class="kw">enum</span> <span class="name">Privacy</span></div>
+<div class="doc"><p>Privacy classification (<code>privacy</code> in RFC 8984).</p></div>
+<ul class="members"><li>Public</li><li>Private</li><li>Secret</li><li>Custom(String)</li></ul>
+<div class="method-list"><div class="mlabel">Trait methods</div>
+<article class="api-item" id="m-jscal-Privacy-equal">
+<div class="sig"><span class="kw">pub</span> <span class="kw">fn</span> <span class="name">Privacy::equal</span>(Self, Self) -&gt; Bool</div>
+<div class="doc"><p>Structural equality from <code>Eq</code>.</p></div>
+
+</article>
+<article class="api-item" id="m-jscal-Privacy-not_equal">
+<div class="sig"><span class="kw">pub</span> <span class="kw">fn</span> <span class="name">Privacy::not_equal</span>(Self, Self) -&gt; Bool</div>
+<div class="doc"><p>The negation of <code>equal</code>, from <code>Eq</code>.</p></div>
+
+</article>
+<article class="api-item" id="m-jscal-Privacy-to_repr">
+<div class="sig"><span class="kw">pub</span> <span class="kw">fn</span> <span class="name">Privacy::to_repr</span>(Self) -&gt; @debug.Repr</div>
+<div class="doc"><p>The debug representation, from <code>Debug</code>.</p></div>
+
+</article>
+</div>
+</section>
+<section class="api-type" id="type-jscal-Relation">
+<div class="type-head"><h3>Relation</h3><span class="kind">enum</span></div>
+<div class="sig"><span class="kw">pub</span>(all) <span class="kw">enum</span> <span class="name">Relation</span></div>
+<div class="doc"><p>Relationship type (<code>relation</code> in RFC 8984).</p></div>
+<ul class="members"><li>First</li><li>Next</li><li>Child</li><li>Parent</li><li>Custom(String)</li></ul>
+<div class="method-list"><div class="mlabel">Trait methods</div>
+<article class="api-item" id="m-jscal-Relation-equal">
+<div class="sig"><span class="kw">pub</span> <span class="kw">fn</span> <span class="name">Relation::equal</span>(Self, Self) -&gt; Bool</div>
+<div class="doc"><p>Structural equality from <code>Eq</code>.</p></div>
+
+</article>
+<article class="api-item" id="m-jscal-Relation-not_equal">
+<div class="sig"><span class="kw">pub</span> <span class="kw">fn</span> <span class="name">Relation::not_equal</span>(Self, Self) -&gt; Bool</div>
+<div class="doc"><p>The negation of <code>equal</code>, from <code>Eq</code>.</p></div>
+
+</article>
+<article class="api-item" id="m-jscal-Relation-to_repr">
+<div class="sig"><span class="kw">pub</span> <span class="kw">fn</span> <span class="name">Relation::to_repr</span>(Self) -&gt; @debug.Repr</div>
+<div class="doc"><p>The debug representation, from <code>Debug</code>.</p></div>
+
+</article>
+</div>
+</section>
+<section class="api-type" id="type-jscal-Status">
+<div class="type-head"><h3>Status</h3><span class="kind">enum</span></div>
+<div class="sig"><span class="kw">pub</span>(all) <span class="kw">enum</span> <span class="name">Status</span></div>
+<div class="doc"><p>Scheduling status (<code>status</code> in RFC 8984).</p></div>
+<ul class="members"><li>Tentative</li><li>Confirmed</li><li>Cancelled</li><li>NeedsAction</li><li>InProcess</li><li>Completed</li><li>Failed</li><li>Custom(String)</li></ul>
+<div class="method-list"><div class="mlabel">Trait methods</div>
+<article class="api-item" id="m-jscal-Status-equal">
+<div class="sig"><span class="kw">pub</span> <span class="kw">fn</span> <span class="name">Status::equal</span>(Self, Self) -&gt; Bool</div>
+<div class="doc"><p>Structural equality from <code>Eq</code>.</p></div>
+
+</article>
+<article class="api-item" id="m-jscal-Status-not_equal">
+<div class="sig"><span class="kw">pub</span> <span class="kw">fn</span> <span class="name">Status::not_equal</span>(Self, Self) -&gt; Bool</div>
+<div class="doc"><p>The negation of <code>equal</code>, from <code>Eq</code>.</p></div>
+
+</article>
+<article class="api-item" id="m-jscal-Status-to_repr">
+<div class="sig"><span class="kw">pub</span> <span class="kw">fn</span> <span class="name">Status::to_repr</span>(Self) -&gt; @debug.Repr</div>
+<div class="doc"><p>The debug representation, from <code>Debug</code>.</p></div>
+
+</article>
+</div>
+</section>
+<section class="api-type" id="type-jscal-TimeZoneRule">
+<div class="type-head"><h3>TimeZoneRule</h3><span class="kind">struct</span></div>
+<div class="sig"><span class="kw">pub</span>(all) <span class="kw">struct</span> <span class="name">TimeZoneRule</span></div>
+<div class="doc"><p>Time zone recurrence rule object (<code>TimeZoneRule</code>).</p></div>
+<ul class="members"><li><b>start</b> : <span class="pt">String</span></li><li><b>offset_from</b> : <span class="pt">String</span></li><li><b>offset_to</b> : <span class="pt">String</span></li><li><b>recurrence_rules</b> : <span class="pt">Array[String]</span></li><li><b>names</b> : <span class="pt">Array[String]</span></li></ul>
+<div class="method-list"><div class="mlabel">Trait methods</div>
+<article class="api-item" id="m-jscal-TimeZoneRule-equal">
+<div class="sig"><span class="kw">pub</span> <span class="kw">fn</span> <span class="name">TimeZoneRule::equal</span>(Self, Self) -&gt; Bool</div>
+<div class="doc"><p>Structural equality from <code>Eq</code>.</p></div>
+
+</article>
+<article class="api-item" id="m-jscal-TimeZoneRule-not_equal">
+<div class="sig"><span class="kw">pub</span> <span class="kw">fn</span> <span class="name">TimeZoneRule::not_equal</span>(Self, Self) -&gt; Bool</div>
+<div class="doc"><p>The negation of <code>equal</code>, from <code>Eq</code>.</p></div>
+
+</article>
+<article class="api-item" id="m-jscal-TimeZoneRule-to_repr">
+<div class="sig"><span class="kw">pub</span> <span class="kw">fn</span> <span class="name">TimeZoneRule::to_repr</span>(Self) -&gt; @debug.Repr</div>
+<div class="doc"><p>The debug representation, from <code>Debug</code>.</p></div>
+
+</article>
+</div>
+</section>
+<section class="api-type" id="type-jscal-VirtualLocation">
+<div class="type-head"><h3>VirtualLocation</h3><span class="kind">struct</span></div>
+<div class="sig"><span class="kw">pub</span>(all) <span class="kw">struct</span> <span class="name">VirtualLocation</span></div>
+<div class="doc"><p>Online/virtual location object (<code>VirtualLocation</code>).</p></div>
+<ul class="members"><li><b>name</b> : <span class="pt">String?</span></li><li><b>description</b> : <span class="pt">String?</span></li><li><b>uri</b> : <span class="pt">String</span></li><li><b>features</b> : <span class="pt">Array[String]</span></li></ul>
+<div class="method-list"><div class="mlabel">Trait methods</div>
+<article class="api-item" id="m-jscal-VirtualLocation-equal">
+<div class="sig"><span class="kw">pub</span> <span class="kw">fn</span> <span class="name">VirtualLocation::equal</span>(Self, Self) -&gt; Bool</div>
+<div class="doc"><p>Structural equality from <code>Eq</code>.</p></div>
+
+</article>
+<article class="api-item" id="m-jscal-VirtualLocation-not_equal">
+<div class="sig"><span class="kw">pub</span> <span class="kw">fn</span> <span class="name">VirtualLocation::not_equal</span>(Self, Self) -&gt; Bool</div>
+<div class="doc"><p>The negation of <code>equal</code>, from <code>Eq</code>.</p></div>
+
+</article>
+<article class="api-item" id="m-jscal-VirtualLocation-to_repr">
+<div class="sig"><span class="kw">pub</span> <span class="kw">fn</span> <span class="name">VirtualLocation::to_repr</span>(Self) -&gt; @debug.Repr</div>
+<div class="doc"><p>The debug representation, from <code>Debug</code>.</p></div>
+
+</article>
+</div>
+</section>
+<div class="api-cat"><h3>Errors</h3></div>
+<section class="api-type" id="err-jscal-Refused">
+<div class="type-head"><h3>Refused</h3><span class="kind">suberror</span></div>
+<div class="sig"><span class="kw">pub</span>(all) <span class="kw">suberror</span> <span class="name">Refused</span></div>
+<div class="doc"><p>Error raised when decoding, patching, or converting JSCalendar data.</p></div>
+<ul class="members"><li>Malformed(String)</li><li>BadPatch(String)</li><li>BadType(String)</li><li>BadValue(String)</li><li>Convert(@ical.Refused)</li></ul>
+<div class="method-list"><div class="mlabel">Trait methods</div>
+<article class="api-item" id="m-jscal-Refused-equal">
+<div class="sig"><span class="kw">pub</span> <span class="kw">fn</span> <span class="name">Refused::equal</span>(Self, Self) -&gt; Bool</div>
+<div class="doc"><p>Structural equality from <code>Eq</code>.</p></div>
+
+</article>
+<article class="api-item" id="m-jscal-Refused-not_equal">
+<div class="sig"><span class="kw">pub</span> <span class="kw">fn</span> <span class="name">Refused::not_equal</span>(Self, Self) -&gt; Bool</div>
+<div class="doc"><p>The negation of <code>equal</code>, from <code>Eq</code>.</p></div>
+
+</article>
+<article class="api-item" id="m-jscal-Refused-output">
+<div class="sig"><span class="kw">pub</span> <span class="kw">fn</span> <span class="name">Refused::output</span>(Self, &amp;Logger) -&gt; Unit</div>
+<div class="doc"><p>Writes the text form to a logger, from <code>Show</code>.</p></div>
+
+</article>
+<article class="api-item" id="m-jscal-Refused-to_repr">
+<div class="sig"><span class="kw">pub</span> <span class="kw">fn</span> <span class="name">Refused::to_repr</span>(Self) -&gt; @debug.Repr</div>
+<div class="doc"><p>The debug representation, from <code>Debug</code>.</p></div>
+
+</article>
+<article class="api-item" id="m-jscal-Refused-to_string">
+<div class="sig"><span class="kw">pub</span> <span class="kw">fn</span> <span class="name">Refused::to_string</span>(Self) -&gt; String</div>
+<div class="doc"><p>The text form, as a <code>String</code>, from <code>Show</code>.</p></div>
+
+</article>
+</div>
+</section>
+<div class="api-cat" id="fn-jscal"><h3>Functions</h3></div>
+<article class="api-item" id="fn-jscal-apply_patch">
+<div class="sig"><span class="kw">pub</span> <span class="kw">fn</span> <span class="name">apply_patch</span>(@json.Json, PatchObject) -&gt; @json.Json <span class="kw">raise</span> Refused</div>
+<div class="doc"><p>Apply an RFC 8984 <code>PatchObject</code> onto a JSON object (non-mutating copy). Setting a target pointer to <code>Json::null()</code> deletes that property.</p></div>
+<div class="params"><span class="p"><b>doc</b> <span class="pt">@json.Json</span></span><span class="p"><b>patch</b> <span class="pt">PatchObject</span></span></div>
+</article>
+<article class="api-item" id="fn-jscal-clamp_percent">
+<div class="sig"><span class="kw">pub</span> <span class="kw">fn</span> <span class="name">clamp_percent</span>(Int32) -&gt; Int32</div>
+<div class="doc"><p>Clamp a JSCalendar <code>percentComplete</code> / progress value into <code>[0, 100]</code>.</p></div>
+<div class="params"><span class="p"><b>p</b> <span class="pt">Int32</span></span></div>
+</article>
+<article class="api-item" id="fn-jscal-escape_pointer">
+<div class="sig"><span class="kw">pub</span> <span class="kw">fn</span> <span class="name">escape_pointer</span>(StringView) -&gt; String</div>
+<div class="doc"><p>Escape a single RFC 6901 reference token (<code>~</code> -&gt; <code>~0</code>, <code>/</code> -&gt; <code>~1</code>).</p></div>
+<div class="params"><span class="p"><b>token</b> <span class="pt">StringView</span></span></div>
+</article>
+<article class="api-item" id="fn-jscal-from_ical">
+<div class="sig"><span class="kw">pub</span> <span class="kw">fn</span> <span class="name">from_ical</span>(@ical.Calendar) -&gt; Array[JsObject] <span class="kw">raise</span> Refused</div>
+<div class="doc"><p>Convert an iCalendar <code>Calendar</code> into an array of JSCalendar objects.</p></div>
+<div class="params"><span class="p"><b>cal</b> <span class="pt">@ical.Calendar</span></span></div>
+</article>
+<article class="api-item" id="fn-jscal-parse">
+<div class="sig"><span class="kw">pub</span> <span class="kw">fn</span> <span class="name">parse</span>(StringView) -&gt; JsObject <span class="kw">raise</span> Refused</div>
+<div class="doc"><p>Parse a JSON string into a <code>JsObject</code>.</p></div>
+<div class="params"><span class="p"><b>input</b> <span class="pt">StringView</span></span></div>
+</article>
+<article class="api-item" id="fn-jscal-split_pointer">
+<div class="sig"><span class="kw">pub</span> <span class="kw">fn</span> <span class="name">split_pointer</span>(StringView) -&gt; Array[String] <span class="kw">raise</span> Refused</div>
+<div class="doc"><p>Split an RFC 8984 patch key (JSON Pointer without leading <code>/</code>) into decoded reference tokens.</p></div>
+<div class="params"><span class="p"><b>pointer</b> <span class="pt">StringView</span></span></div>
+</article>
+<article class="api-item" id="fn-jscal-to_ical">
+<div class="sig"><span class="kw">pub</span> <span class="kw">fn</span> <span class="name">to_ical</span>(Array[JsObject], prodid? : String) -&gt; @ical.Calendar <span class="kw">raise</span> Refused</div>
+<div class="doc"><p>Convert an array of JSCalendar objects into an iCalendar <code>Calendar</code>.</p></div>
+<div class="params"><span class="p"><b>objs</b> <span class="pt">Array[JsObject]</span></span><span class="p"><b>prodid~</b> <span class="pt">String</span> <span class="d">= …</span></span></div>
+</article>
+<article class="api-item" id="fn-jscal-unescape_pointer">
+<div class="sig"><span class="kw">pub</span> <span class="kw">fn</span> <span class="name">unescape_pointer</span>(StringView) -&gt; String</div>
+<div class="doc"><p>Unescape a single RFC 6901 reference token (<code>~1</code> -&gt; <code>/</code>, <code>~0</code> -&gt; <code>~</code>).</p></div>
+<div class="params"><span class="p"><b>token</b> <span class="pt">StringView</span></span></div>
+</article>
+</section>
 <section class="api-pkg" id="pkg-laws">
 <header>
 <h2><span class="mono">@laws</span></h2>
@@ -5861,6 +7068,16 @@
 <div class="sig"><span class="kw">pub</span> <span class="kw">fn</span> <span class="name">law_hinnant_yoe_bijection</span>(Int32, Int32) -&gt; Bool</div>
 <div class="doc"><p>Lemma 2: 400-year era <code>(yoe, doy) -&gt; doe -&gt; (yoe1, doy1)</code> is an exact bijection across all 146,097 days of a Gregorian 400-year era.</p></div>
 <div class="params"><span class="p"><b>yoe0</b> <span class="pt">Int32</span></span><span class="p"><b>doy0</b> <span class="pt">Int32</span></span></div>
+</article>
+<article class="api-item" id="fn-laws-law_ical_fold_utf8_octet_bound">
+<div class="sig"><span class="kw">pub</span> <span class="kw">fn</span> <span class="name">law_ical_fold_utf8_octet_bound</span>(Int32, Int32) -&gt; Bool</div>
+<div class="doc"><p>RFC 5545 §3.1 UTF-8 codepoint-safe folding keeps every emitted line within 75 octets without splitting a multi-byte character (<code>w ∈ {1, 2, 3, 4}</code>).</p></div>
+<div class="params"><span class="p"><b>cur</b> <span class="pt">Int32</span></span><span class="p"><b>w</b> <span class="pt">Int32</span></span></div>
+</article>
+<article class="api-item" id="fn-laws-law_jscal_percent_progress_bounds">
+<div class="sig"><span class="kw">pub</span> <span class="kw">fn</span> <span class="name">law_jscal_percent_progress_bounds</span>(Int32) -&gt; Bool</div>
+<div class="doc"><p>Clamping JSCalendar <code>percentComplete</code> always yields a value in <code>[0, 100]</code> and is idempotent on every integer.</p></div>
+<div class="params"><span class="p"><b>p</b> <span class="pt">Int32</span></span></div>
 </article>
 <article class="api-item" id="fn-laws-law_local_time_trichotomy">
 <div class="sig"><span class="kw">pub</span> <span class="kw">fn</span> <span class="name">law_local_time_trichotomy</span>(Int64, Int64, Int64, Int64) -&gt; Bool</div>
