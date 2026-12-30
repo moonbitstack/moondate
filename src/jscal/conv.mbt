@@ -100,7 +100,7 @@ fn alert_to_alarm(a : Alert) -> @ical.Alarm {
 fn extra_to_props(extra : Map[String, @json.Json]) -> Array[@ical.Property] {
   let props : Array[@ical.Property] = []
   extra.each(fn(k, v) {
-    props.push(@ical.Property::new("X-JSCAL-" + k.to_upper(), v.stringify()))
+    props.push(@ical.Property::new("X-JSCAL-" + k.to_upper(), encode_json(v)))
   })
   props
 }

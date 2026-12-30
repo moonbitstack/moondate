@@ -116,7 +116,7 @@ fn props_to_extra(props : Array[@ical.Property]) -> Map[String, @json.Json] {
   for p in props {
     if p.name.has_prefix("X-JSCAL-") {
       let key = p.name[8:].to_owned().to_lower()
-      let val = @json.parse(p.value) catch { _ => Json::string(p.value) }
+      let val = parse_json(p.value) catch { _ => Json::string(p.value) }
       extra[key] = val
     }
   }

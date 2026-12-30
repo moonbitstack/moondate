@@ -154,13 +154,13 @@ fn get_str_arr(m : Map[String, @json.Json], k : String) -> Array[String] {
 ///|
 /// Serialize a `JsObject` to a JSON string.
 pub fn JsObject::to_json_string(self : JsObject) -> String {
-  self.to_json().stringify()
+  encode_json(self.to_json())
 }
 
 ///|
 /// Parse a JSON string into a `JsObject`.
 pub fn parse(input : StringView) -> JsObject raise Refused {
-  let json = @json.parse(input) catch { e => raise Malformed(e.to_string()) }
+  let json = parse_json(input)
   JsObject::from_json_value(json)
 }
 
